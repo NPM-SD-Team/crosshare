@@ -1,0 +1,18 @@
+.link {
+  /* margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--muted); */
+  order: 2;
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--np-muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.link:hover {
+  text-decoration: none;
+}

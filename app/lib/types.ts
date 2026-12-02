@@ -391,6 +391,7 @@ const PuzzleInProgressBaseV = t.intersection([
     guestConstructor: t.union([t.string, t.null]),
     id: t.string,
     isPrivate: t.boolean,
+    isEvent: t.boolean,
     isPrivateUntil: t.union([t.number, t.null]),
     explanations: t.record(t.string, t.string),
     contestAnswers: t.array(t.string),

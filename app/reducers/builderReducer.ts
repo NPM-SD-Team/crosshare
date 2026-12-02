@@ -73,6 +73,7 @@ export interface BuilderState extends GridInterfaceState {
   authorId: string;
   authorName: string;
   isPrivate: boolean;
+  isEvent: boolean;
   isPrivateUntil: Timestamp | null;
   isContestPuzzle: boolean;
   contestAnswers: string[] | null;
@@ -115,6 +116,7 @@ function initialBuilderStateFromSaved(
     authorName: state.authorName,
     editable: true,
     isPrivate: saved?.isPrivate ?? false,
+    isEvent: saved?.isEvent ?? false,
     isPrivateUntil: saved?.isPrivateUntil ?? null,
     blogPost: saved?.blogPost ?? null,
     guestConstructor: saved?.guestConstructor ?? null,
@@ -144,6 +146,7 @@ export function initialBuilderState({
   authorName,
   editable,
   isPrivate,
+  isEvent,
   isPrivateUntil,
   blogPost,
   guestConstructor,
@@ -173,6 +176,7 @@ export function initialBuilderState({
   authorName: string;
   editable: boolean;
   isPrivate: boolean;
+  isEvent: boolean;
   isPrivateUntil: number | null;
   contestAnswers: string[] | null;
   contestHasPrize: boolean;
@@ -230,6 +234,7 @@ export function initialBuilderState({
     authorId,
     authorName,
     isPrivate,
+    isEvent,
     isPrivateUntil:
       isPrivateUntil !== null ? Timestamp.fromMillis(isPrivateUntil) : null,
     isContestPuzzle: contestAnswers ? contestAnswers.length > 0 : false,
@@ -290,8 +295,15 @@ export interface SetPrivateAction extends PuzzleAction {
   type: 'SETPRIVATE';
   value: boolean | Timestamp;
 }
+export interface SetEventAction extends PuzzleAction {
+  type: 'SETEVENT';
+  value: boolean;
+}
 function isSetPrivateAction(action: PuzzleAction): action is SetPrivateAction {
   return action.type === 'SETPRIVATE';
+}
+function isSetEventAction(action: PuzzleAction): action is SetPrivateAction {
+  return action.type === 'SETEVENT';
 }
 
 export interface SetBlogPostAction extends PuzzleAction {
@@ -804,6 +816,12 @@ function _builderReducer(
     }
     return { ...state, isPrivate: false, isPrivateUntil: action.value };
   }
+  if (isSetEventAction(action)) {
+    if (typeof action.value === 'boolean') {
+      return { ...state, isEvent: action.value };
+    }
+    return { ...state, isPrivate: false, isPrivateUntil: action.value };
+  }
   if (isSetBlogPostAction(action)) {
     return { ...state, blogPost: action.value };
   }
@@ -964,6 +982,7 @@ function _builderReducer(
       authorName: state.authorName,
       editable: true,
       isPrivate: false,
+      isEvent: false,
       isPrivateUntil: null,
       contestAnswers: null,
       contestHasPrize: false,

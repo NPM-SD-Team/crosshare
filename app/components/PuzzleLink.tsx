@@ -55,23 +55,32 @@ const PuzzleLink = (props: {
     };
   }, [user, props.id]);
 
-  const filteredTags = props.tags.filter(
-    (t) =>
-      ![
-        'featured',
-        'dailymini',
-        'mini',
-        'midi',
-        'full',
-        'jumbo',
-        'rating-0-1200',
-        'rating-1200-1500',
-        'rating-1500-1800',
-        'rating-1800-up',
-      ]
-        .concat(props.filterTags)
-        .includes(t)
-  );
+  const filteredTags = props.tags
+    .filter((item) => !/[A-Z]/.test(item))
+    .filter(
+      (t) =>
+        ![
+          'featured',
+          'dailymini',
+          'mini',
+          'midi',
+          'full',
+          'jumbo',
+          'rating-0-1200',
+          'rating-1200-1500',
+          'rating-1500-1800',
+          'rating-1800-up',
+          'sunday',
+          'monday',
+          'tuesday',
+          'wednesday',
+          'thursday',
+          'friday',
+          'saturday',
+        ]
+          .concat(props.filterTags)
+          .includes(t)
+    );
 
   const url =
     props.fromEmbedPage !== undefined
@@ -211,16 +220,27 @@ export const AuthorLink = ({
     );
   }
   if (guestConstructor) {
+    const allConstructors = guestConstructor.split(', ');
     return (
       <>
         <Trans comment="The variable is the name of the puzzle's constructor">
-          By {guestConstructor}
-        </Trans>{' '}
-        ·{' '}
+          By{' '}
+        </Trans>
         {/* <Trans comment="The variable is the name of the user who published the puzzle">
         Published by {link}
         </Trans> */}
         {/* {followButton} */}
+        {allConstructors.map((guest, index) => (
+          <span key={index}>
+            {index > 0 ? ', ' : ''}
+            <Link
+              className={styles.by}
+              href={`/tags/${guest.replace(' ', '-')}`}
+            >
+              {guest}
+            </Link>
+          </span>
+        ))}
       </>
     );
   }
@@ -441,23 +461,32 @@ const PuzzleGhostLink = (props: {
     };
   }, [user, props.id]);
 
-  const filteredTags = props.tags.filter(
-    (t) =>
-      ![
-        'featured',
-        'dailymini',
-        'mini',
-        'midi',
-        'full',
-        'jumbo',
-        'rating-0-1200',
-        'rating-1200-1500',
-        'rating-1500-1800',
-        'rating-1800-up',
-      ]
-        .concat(props.filterTags)
-        .includes(t)
-  );
+  const filteredTags = props.tags
+    .filter((item) => !/[A-Z]/.test(item))
+    .filter(
+      (t) =>
+        ![
+          'featured',
+          'dailymini',
+          'mini',
+          'midi',
+          'full',
+          'jumbo',
+          'rating-0-1200',
+          'rating-1200-1500',
+          'rating-1500-1800',
+          'rating-1800-up',
+          'sunday',
+          'monday',
+          'tuesday',
+          'wednesday',
+          'thursday',
+          'friday',
+          'saturday',
+        ]
+          .concat(props.filterTags)
+          .includes(t)
+    );
 
   const completed = authored || play?.f;
   const started = Boolean(play && play.t !== 0);

@@ -5,6 +5,8 @@ import { Locale, es, it } from 'date-fns/locale';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { ToolTipText } from './ToolTipText.js';
+import { Link } from './Link.js';
+import styles from './TimeDisplay.module.scss';
 
 const localeMap: Record<string, Locale> = { es, it, pseudo: es };
 
@@ -52,5 +54,9 @@ export const DistanceToNow = (props: {
         addSuffix: true,
         locale: dateFnsLocale,
       });
-  return <ToolTipText text={text} tooltip={tooltipDate} />;
+  return (
+    <Link className={styles.link} href={`/tags/${text}`}>
+      <ToolTipText text={text} tooltip={tooltipDate} />{' '}
+    </Link>
+  );
 };

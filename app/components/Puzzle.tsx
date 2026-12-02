@@ -1480,7 +1480,9 @@ export const Puzzle = ({
               )}
               <TitleBar
                 title={puzzle.title}
-                publishedAt={new Date(puzzle.publishTime)}
+                publishedAt={
+                  new Date(puzzle.isPrivateUntil ?? puzzle.publishTime)
+                }
                 author={
                   puzzle.guestConstructor
                     ? puzzle.guestConstructor

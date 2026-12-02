@@ -161,6 +161,7 @@
 .by {
   margin: 8px 0 0;
   font-size: 15px;
+  color: black;
 }
 
 .date {
@@ -174,6 +175,12 @@
   color: var(--np-muted);
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 2px;
   flex-wrap: wrap;
+}
+
+.date > :global(a) {
+  order: 0;
+  flex-basis: auto;
+  margin: 0;
 }

@@ -28,7 +28,7 @@ interface FeaturedPageProps {
 }
 type PageProps = FeaturedPageProps;
 
-export const PAGE_SIZE = 20;
+export const PAGE_SIZE = 19;
 
 const gssp: GetServerSideProps<PageProps> = async ({ res, params }) => {
   // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions

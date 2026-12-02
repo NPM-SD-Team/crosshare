@@ -30,6 +30,7 @@ import {
   SetGuestConstructorAction,
   SetNotesAction,
   SetPrivateAction,
+  SetEventAction,
   SetTagsAction,
   SetTitleAction,
   UpdateContestAction,
@@ -180,14 +181,14 @@ const ClueRow = (props: {
   );
 };
 
-function autoTag(state: BuilderState): string[] {
+function autoTag(state: BuilderState, locale: string | undefined): string[] {
   const auto = [
     sizeTag(state.grid.width * state.grid.height - state.grid.hidden.size),
   ];
   if (state.contestAnswers?.length) {
     auto.push('meta');
   }
-  const { locale } = useRouter();
+
   const localeMap: Record<string, Locale> = { es, it, pseudo: es };
   const dateFnsLocale = locale ? localeMap[locale] : undefined;
   //EEEE is a format code for weekdays, it means format the full name not just the first 3 letters
@@ -196,7 +197,17 @@ function autoTag(state: BuilderState): string[] {
     locale: dateFnsLocale,
   });
 
-  auto.push(text);
+  if (!state.isEvent) {
+    const index = auto.indexOf('event');
+    if (index !== -1) {
+      auto.splice(index, 1, text.toLowerCase());
+      return auto;
+    }
+    auto.push(text.toLowerCase());
+  } else {
+    auto.push('event');
+  }
+
   return auto;
 }
 
@@ -221,7 +232,8 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
   const [editingTags, setEditingTags] = useState(false);
   const [editingAuthorTags, setEditingAuthorTags] = useState(false);
   const privateUntil = state.isPrivateUntil?.toDate();
-  const autoTags = autoTag(state);
+  const { locale } = useRouter();
+  let autoTags = autoTag(state, locale);
 
   const { showSnackbar, closeSnackbar } = useSnackbar();
 
@@ -465,6 +477,11 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
                     type: 'SETTAGS',
                     tags: newTags,
                   };
+
+                  //the new guest constructor is all of the constructors together
+                  state.guestConstructor = newTags
+                    .join(', ')
+                    .replaceAll('-', ' ');
                   props.dispatch(st);
                   setEditingAuthorTags(false);
                   return Promise.resolve();
@@ -782,6 +799,28 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
               <input
                 className="marginRight1em"
                 type="checkbox"
+                checked={state.isEvent}
+                onChange={(e) => {
+                  const spa: SetEventAction = {
+                    type: 'SETEVENT',
+                    value: e.target.checked,
+                  };
+                  props.dispatch(spa);
+                }}
+              />{' '}
+              This puzzle is an event
+              <ToolTipText
+                className="marginLeft0-5em"
+                text={<FaInfoCircle />}
+                tooltip="This type of puzzle will be visible to anyone regardless of how long it has been since upload or account status. it will not have an auto day of the week tag. If its a hidden event add the private tag."
+              />
+            </label>
+          </div>
+          <div>
+            <label>
+              <input
+                className="marginRight1em"
+                type="checkbox"
                 checked={state.isPrivateUntil !== null}
                 onChange={(e) => {
                   const spa: SetPrivateAction = {
@@ -815,6 +854,8 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
                       value: Timestamp.fromDate(d),
                     };
                     props.dispatch(spa);
+                    //reload the auto date tag after updating setPrivateTIme
+                    autoTags = autoTag(state, locale);
                   }}
                 />
               </p>

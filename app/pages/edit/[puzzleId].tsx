@@ -9,6 +9,8 @@ import {
 } from 'firebase/firestore';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
+import { Locale, es, it } from 'date-fns/locale';
+import { format } from 'date-fns/format';
 import { useRouter } from 'next/router';
 import { useMemo, useRef, useState } from 'react';
 import { useDocument } from 'react-firebase-hooks/firestore';
@@ -71,6 +73,7 @@ export default requiresAuth((props: AuthProps) => {
   if (!puzzleId) {
     return <div />;
   }
+
   if (Array.isArray(puzzleId)) {
     return <ErrorPage title="Bad Puzzle Id" />;
   }
@@ -311,6 +314,7 @@ const PuzzleEditor = ({
   const [showingDeleteOverlay, setShowingDeleteOverlay] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
   const router = useRouter();
+  const { locale } = useRouter();
   const { showSnackbar } = useSnackbar();
 
   const [isPrivate, setIsPrivate] = useState(puzzle.isPrivate);
@@ -319,6 +323,24 @@ const PuzzleEditor = ({
   const [addingAlternate, setAddingAlternate] = useState(false);
   const [editingTags, setEditingTags] = useState(false);
   const [editingAuthorTags, setEditingAuthorTags] = useState(false);
+
+  function autoTag(publishTime: number, locale: string | undefined): string[] {
+    const auto = []; /**[sizeTag(puzzle.size.rows * puzzle.size.cols)];
+    if (state.contestAnswers?.length) {
+      auto.push('meta');
+    }*/
+
+    const localeMap: Record<string, Locale> = { es, it, pseudo: es };
+    const dateFnsLocale = locale ? localeMap[locale] : undefined;
+    //EEEE is a format code for weekdays, it means format the full name not just the first 3 letters
+    //these question marks mean if privateUntil is null then use todays date for the auto tag
+    const text = format(publishTime, 'EEEE', {
+      locale: dateFnsLocale,
+    });
+
+    auto.push(text.toLowerCase());
+    return auto;
+  }
 
   if (addingAlternate) {
     return (
@@ -362,6 +384,7 @@ const PuzzleEditor = ({
     );
   }
 
+  const publishTime = puzzle.isPrivateUntil ?? puzzle.publishTime;
   return (
     <>
       <GridContext.Provider value={grid}>
@@ -398,15 +421,15 @@ const PuzzleEditor = ({
           {puzzle.isPrivate === false &&
           (!puzzle.isPrivateUntil || puzzle.isPrivateUntil < Date.now()) ? (
             <p>
-              Edit Date {lightFormat(puzzle.publishTime, "M/d/y' at 'h:mma")} (
+              Edit Date {lightFormat(publishTime, "M/d/y' at 'h:mma")} (
               {
-                new Date(puzzle.publishTime)
+                new Date(publishTime)
                   .toLocaleTimeString('en-us', { timeZoneName: 'short' })
                   .split(' ')[2]
               }
               ):
               <DateTimePicker
-                picked={puzzle.publishTime}
+                picked={publishTime}
                 setPicked={(d) => {
                   setPublishedDate(d.getTime());
                 }}
@@ -421,15 +444,20 @@ const PuzzleEditor = ({
           <Button
             className="marginRight1em"
             text="Update Date"
+            //needs to be disabled when the puzzle is public(not private)
             disabled={
               puzzle.isPrivate !== false ||
               (puzzle.isPrivateUntil !== null &&
-                puzzle.isPrivateUntil < Date.now())
+                puzzle.isPrivateUntil > Date.now())
             }
             onClick={logAsyncErrors(async () => {
+              puzzle.autoTags = autoTag(publishedDate, locale);
+              puzzle.forcedTags = puzzle.autoTags;
+              console.log('tags' + puzzle.autoTags);
               await updateDoc(getDocRef('c', puzzle.id), {
                 p: Timestamp.fromMillis(publishedDate),
                 pvu: Timestamp.fromMillis(publishedDate),
+                tg_f: autoTag(publishedDate, locale),
               }).then(() => {
                 showSnackbar(
                   'Date updated - it may take up to an hour for updates to be visible on the site.'
@@ -441,7 +469,7 @@ const PuzzleEditor = ({
             text="Cancel"
             disabled={puzzle.isPrivate !== false}
             onClick={() => {
-              setPublishedDate(puzzle.publishTime);
+              setPublishedDate(publishTime);
             }}
           />
           <h3>Clues</h3>
@@ -500,6 +528,13 @@ const PuzzleEditor = ({
                   updateDoc(getDocRef('c', puzzle.id), { tg_u: newTags }).then(
                     () => {
                       setEditingAuthorTags(false);
+
+                      puzzle.guestConstructor = newTags
+                        .join(', ')
+                        .replaceAll('-', ' ');
+                      updateDoc(getDocRef('c', puzzle.id), {
+                        gc: puzzle.guestConstructor,
+                      });
                     }
                   )
                 }
@@ -700,11 +735,14 @@ const PuzzleEditor = ({
             className="marginRight1em"
             text="Update Privacy Settings"
             onClick={logAsyncErrors(async () => {
+              puzzle.autoTags = autoTag(publishedDate, locale);
+              puzzle.forcedTags = puzzle.autoTags;
               await updateDoc(getDocRef('c', puzzle.id), {
                 pv:
                   typeof isPrivate === 'number'
                     ? Timestamp.fromMillis(isPrivate)
                     : isPrivate,
+                tg_f: autoTag(publishedDate, locale),
                 // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
                 pvu: isPrivate
                   ? deleteField()

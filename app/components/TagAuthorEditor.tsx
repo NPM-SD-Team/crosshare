@@ -79,8 +79,7 @@ export function TagAuthorEditor(props: TagEditorProps) {
     if (disallowed.includes(t)) {
       showSnackbar('Sorry, that tag is reserved.');
     } else {
-      //flipped to alwats go first!!!!
-      setTags((prv) => (prv.includes(t) ? prv : [t, ...prv]));
+      setTags((prv) => (prv.includes(t) ? prv : [...prv, t]));
     }
   }
 
@@ -140,10 +139,17 @@ export function TagAuthorEditor(props: TagEditorProps) {
                 'Madeline-Schmit',
                 'Sophia-Strong',
                 'Harrison-Strong',
-                'Mike Fields',
+                'Mike-Fields',
                 'Patrick-Bate',
                 'Jacob-Schwitzer',
+                'Eleanor-Benson',
+                'Kayla-LaPoure',
                 'Sky-Mavis-Gann',
+                'John-Morris', //just incase ;)
+                'Drew-Carlson',
+                'Simone-Hill',
+                'Peter-Clowney',
+                'The-Labs-Team',
               ]}
               onClick={(t) => {
                 addTag(t);
