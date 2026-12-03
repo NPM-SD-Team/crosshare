@@ -1,0 +1,327 @@
+/* =====================================================================
+   NPM UI — clean component styles from the Kitchen Mini crossword mockup
+   Look: navy ink, hard offset shadows, teal + yellow highlights,
+         orange→yellow gradient accents.
+   All classes are prefixed `np-`. Theme by overriding the tokens below.
+   ===================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  /* brand */
+  --np-navy: #1C2366;
+  --np-navy-2: #3A479F;           /* panel mid */
+  --np-navy-light: #4A5DBA;       /* panel glow */
+  --np-slate: #6676B3;
+  --np-muted: #5B6290;
+  --np-ink: #1B1A18;
+
+  /* highlights */
+  --np-teal: #75BFC5;             /* word / active highlight */
+  --np-yellow: #FFD21F;           /* primary button, current square */
+  --np-yellow-hover: #FFE95C;
+  --np-success: #9CC58A;
+  --np-error: #F58674;
+
+  /* surfaces */
+  --np-white: #FFF;
+  --np-cell: #E3E6EB;
+  --np-hover: #EEF0F7;
+  --np-hairline: #D9DCEA;
+
+  /* accent gradient */
+  --np-grad: linear-gradient(90deg, #F26A3B 0%, #F5A623 55%, #F7CF2A 100%);
+  --np-grad-v: linear-gradient(180deg, #F26A3B, #F7CF2A);
+
+  /* type */
+  --np-font: "Segoe UI", "Open Sans", arimo, arial, sans-serif;
+  --np-font-display: "Lexend", "Outfit", "Avenir Next", var(--np-font);
+
+  /* shape */
+  --np-radius-sm: 6px;
+  --np-radius: 10px;
+  --np-radius-lg: 14px;
+  --np-border: 3px;
+  --np-border-lg: 4px;
+
+  /* hard "inked" shadows */
+  --np-shadow-sm: 3px 3px 0 var(--np-navy);
+  --np-shadow: 4px 4px 0 var(--np-navy);
+  --np-shadow-lg: 5px 6px 0 var(--np-navy);
+  --np-ease-pop: cubic-bezier(.3, 1.4, .6, 1);
+}
+
+/* ---------- 2. Base ---------- */
+.np {
+  font-family: var(--np-font);
+  color: var(--np-navy);
+
+  -webkit-font-smoothing: antialiased;
+}
+.np *, .np *::before, .np *::after { box-sizing: border-box; }
+.np :focus-visible { outline: 3px solid var(--np-navy); outline-offset: 3px; }
+
+/* ---------- 3. Typography ---------- */
+.np-title {
+  margin: 0;
+  font: 600 clamp(30px, 3.5vw, 46px)/1.15 var(--np-font);
+  letter-spacing: -.01em;
+  color: var(--np-navy);
+}
+/* gradient underline under any heading */
+.np-underline { position: relative; display: inline-block; padding-bottom: 8px; }
+.np-underline::after {
+  content: ""; position: absolute; left: 0; bottom: 0;
+  width: min(140px, 100%); height: 4px; border-radius: 2px;
+  background: var(--np-grad);
+}
+.np-underline--full::after { width: 100%; }
+
+.np-eyebrow {
+  margin: 0;
+  font: 700 13px/1 var(--np-font);
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--np-navy);
+}
+.np-meta { font-size: 15px; color: var(--np-muted); }
+
+.np-link {
+  color: var(--np-navy); font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--np-teal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.np-link:hover { text-decoration-color: var(--np-navy); }
+
+/* ---------- 4. Card / panel ---------- */
+.np-card {
+  background: var(--np-white);
+  border: var(--np-border-lg) solid var(--np-navy);
+  border-radius: var(--np-radius-lg);
+  box-shadow: var(--np-shadow-lg);
+  padding: 18px 22px;
+}
+.np-card__head {
+  margin: -18px -22px 12px;
+  padding: 12px 22px 10px;
+  border-bottom: 1.5px solid #C9C8C2;
+  font: 400 22px/1.2 var(--np-font);
+}
+/* navy gradient panel (the puzzle mat) */
+.np-panel {
+  position: relative;
+  padding: 10px;
+  border-radius: var(--np-radius-lg);
+  background: radial-gradient(ellipse 80% 80% at 50% 45%,
+              var(--np-navy-light) 0%, var(--np-navy-2) 60%, #323E93 100%);
+  box-shadow: inset 0 0 0 4px var(--np-navy), var(--np-shadow-lg);
+}
+
+/* ---------- 5. Buttons ---------- */
+.np-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 46px; padding: 0 22px;
+  font: 600 17px/1 var(--np-font);
+  color: var(--np-navy);
+  background: var(--np-white);
+  border: var(--np-border) solid var(--np-navy);
+  border-radius: var(--np-radius);
+  box-shadow: var(--np-shadow);
+  cursor: pointer;
+  transition: transform .07s, box-shadow .07s, background .12s;
+}
+.np-btn svg { width: 20px; height: 20px; flex: none; }
+.np-btn:hover { background: var(--np-teal); }
+.np-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--np-navy); }
+.np-btn:disabled { opacity: .45; box-shadow: none; cursor: default; transform: none; background: var(--np-white); }
+
+.np-btn--primary { background: var(--np-yellow); }
+.np-btn--primary:hover { background: var(--np-yellow-hover); }
+.np-btn--sm { height: 36px; padding: 0 16px; font-size: 15px; border-width: 2px; box-shadow: var(--np-shadow-sm); }
+.np-btn--lg { height: 56px; padding: 0 44px; font-size: 21px; border-radius: 12px; }
+.np-btn[aria-pressed="true"] { background: var(--np-yellow); }
+
+/* icon-only round button */
+.np-icon-btn {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 2px solid var(--np-navy); border-radius: 50%;
+  background: var(--np-white); color: var(--np-navy); cursor: pointer;
+}
+.np-icon-btn:hover { background: var(--np-teal); }
+
+/* ---------- 6. Toolbar (navy bar, white items, grow-from-center underline) ---------- */
+.np-toolbar {
+  display: flex; align-items: center; gap: 18px;
+  padding: 4px 16px;
+  background: var(--np-navy);
+  border-radius: var(--np-radius);
+}
+.np-toolbar__spacer { margin-left: auto; }
+.np-toolbar__item {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 42px; padding: 0 6px;
+  font: 400 19px/1 var(--np-font);
+  color: #fff; background: none; border: 0; cursor: pointer;
+}
+.np-toolbar__item svg { width: 20px; height: 20px; }
+.np-toolbar__item::after {
+  content: ""; position: absolute; left: 4px; right: 4px; bottom: 3px;
+  height: 4px; border-radius: 999px; background: var(--np-teal);
+  transform: scaleX(0); transition: transform .22s cubic-bezier(.3, .9, .3, 1);
+}
+.np-toolbar__item:hover::after,
+.np-toolbar__item:focus-visible::after,
+.np-toolbar__item[aria-pressed="true"]::after,
+.np-toolbar__item[aria-expanded="true"]::after { transform: scaleX(1); }
+.np-toolbar__item:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+/* thin divider before an item */
+.np-toolbar__item--divided::before {
+  content: ""; position: absolute; left: -10px; top: 22%; bottom: 22%;
+  width: 1.5px; border-radius: 1px; background: rgba(255, 255, 255, .3);
+}
+
+/* ---------- 7. Dropdown menu ---------- */
+.np-menu {
+  min-width: 190px; padding: 5px;
+  background: var(--np-white);
+  border: 2px solid var(--np-navy);
+  border-radius: var(--np-radius-sm);
+  box-shadow: 0 6px 18px rgba(28, 35, 102, .18);
+}
+.np-menu__item {
+  display: flex; width: 100%; justify-content: space-between; align-items: center;
+  padding: 8px 12px; border: 0; border-radius: 4px; background: none;
+  font: 15px var(--np-font); color: var(--np-navy); text-align: left; cursor: pointer;
+}
+.np-menu__item:hover, .np-menu__item:focus-visible { background: color-mix(in srgb, var(--np-teal) 45%, #fff); }
+.np-menu hr { border: 0; border-top: 1px solid var(--np-hairline); margin: 4px 6px; }
+
+/* ---------- 8. Checkbox (inked box with pop-in check) ---------- */
+.np-check {
+  appearance: none; -webkit-appearance: none; margin: 0;
+  position: relative; flex: none;
+  width: 22px; height: 22px;
+  border: 2.5px solid var(--np-navy); border-radius: 6px;
+  background: var(--np-white); box-shadow: 0 2px 0 var(--np-navy);
+  cursor: pointer; transition: background-color .15s;
+}
+.np-check::after {
+  content: ""; position: absolute; inset: -1px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%231C2366' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/88% no-repeat;
+  transform: scale(.3); opacity: 0;
+  transition: transform .18s var(--np-ease-pop), opacity .12s;
+}
+.np-check:checked { background: var(--np-teal); }
+.np-check:checked::after { transform: scale(1); opacity: 1; }
+
+/* settings-style row list using the checkbox */
+.np-list {
+  border: 3px solid var(--np-navy); border-radius: 12px;
+  box-shadow: 3px 4px 0 var(--np-navy); background: var(--np-white); overflow: hidden;
+}
+.np-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; cursor: pointer;
+}
+.np-row + .np-row { border-top: 1.5px solid color-mix(in srgb, var(--np-navy) 20%, transparent); }
+.np-row:hover { background: color-mix(in srgb, var(--np-teal) 30%, #fff); }
+.np-row__text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.np-row__label { font-weight: 700; font-size: 16px; }
+.np-row__hint { font-size: 13px; color: var(--np-muted); }
+
+/* ---------- 9. Form controls ---------- */
+.np-input, .np-textarea, .np-select {
+  width: 100%;
+  font: 15px/1.4 var(--np-font); color: var(--np-navy);
+  background: var(--np-white);
+  border: 2px solid var(--np-navy); border-radius: var(--np-radius);
+  padding: 10px 12px;
+}
+.np-input:focus, .np-textarea:focus, .np-select:focus { outline: 3px solid var(--np-teal); outline-offset: 1px; }
+.np-textarea { resize: vertical; min-height: 70px; }
+.np-select {
+  width: auto; padding: 6px 30px 6px 10px; border-radius: 8px; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M7 10l5 5 5-5' fill='none' stroke='%231C2366' stroke-width='2.6' stroke-linecap='round'/></svg>") right 6px center/16px no-repeat;
+}
+.np-range { accent-color: var(--np-navy); }
+.np-label { display: block; font-size: 14px; color: var(--np-muted); margin-bottom: 6px; }
+
+/* ---------- 10. Small bits ---------- */
+.np-kbd {
+  display: inline-grid; place-items: center;
+  min-width: 22px; height: 22px; padding: 0 6px;
+  font: 600 12px/1 var(--np-font); color: var(--np-navy);
+  background: var(--np-white);
+  border: 1.5px solid var(--np-navy); border-radius: 6px;
+  box-shadow: 0 2px 0 var(--np-navy);
+}
+.np-badge {
+  display: inline-block; padding: 3px 7px; border-radius: 5px;
+  font: 700 12px/1 var(--np-font); color: var(--np-navy);
+  background: var(--np-teal);
+}
+.np-badge--pill { border-radius: 999px; background: var(--np-hover); }
+.np-badge--success, .np-badge--neutral {
+  padding: 2px 8px; border: 2.5px solid var(--np-ink); border-radius: 0;
+  color: var(--np-ink); font-size: 13px;
+}
+.np-badge--success { background: var(--np-success); }
+.np-badge--neutral { background: #DADADA; }
+.np-divider { height: 0; border: 0; border-top: 3px solid var(--np-navy); margin: 16px 0; }
+
+/* ---------- 11. Highlightable list (clue-list style) ---------- */
+.np-pick-list { list-style: none; margin: 0; padding: 0; }
+.np-pick {
+  display: flex; gap: 6px; width: 100%;
+  padding: 2px 8px; border: 0; border-radius: 8px; background: none;
+  font: 16px/1.35 var(--np-font); color: var(--np-navy); text-align: left; cursor: pointer;
+}
+.np-pick:hover { background: var(--np-hover); }
+.np-pick__num { min-width: 1.5em; padding: 0 3px; margin-left: -3px; border-radius: 5px; text-align: center; }
+.np-pick.is-active { background: var(--np-teal); }
+.np-pick.is-secondary .np-pick__num { background: var(--np-slate); color: #fff; }
+.np-pick.is-done .np-pick__text {
+  text-decoration: line-through; text-decoration-color: #2D3990; text-decoration-thickness: 2px;
+}
+
+/* ---------- 12. Scrollbar (navy thumb on a gradient rail) ---------- */
+.np-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--np-navy) transparent; }
+.np-scroll::-webkit-scrollbar { width: 14px; }
+.np-scroll::-webkit-scrollbar-track { background: var(--np-grad-v) center/4px 100% no-repeat; margin: 4px 0; }
+.np-scroll::-webkit-scrollbar-thumb { background: var(--np-navy); border-radius: 4px; min-height: 40px; }
+
+/* ---------- 13. Grid tiles (game board) ---------- */
+.np-grid {
+  --n: 5;
+  display: grid; grid-template-columns: repeat(var(--n), 1fr);
+  aspect-ratio: 1; container-type: inline-size;
+}
+.np-tile {
+  position: relative; display: grid; place-items: center;
+  margin: 1.5px; background: var(--np-cell);
+  font: 400 calc(100cqi / var(--n) * .56)/1 var(--np-font); color: var(--np-navy);
+  transition: background-color .15s ease-out;
+}
+.np-tile__num { position: absolute; top: 5%; left: 8%; font-size: max(10px, calc(100cqi / var(--n) * .2)); }
+.np-tile.is-block { background: transparent; }
+.np-tile.is-word { background: var(--np-teal); }
+.np-tile.is-current { background: var(--np-yellow); }
+
+/* ---------- 14. Modal / overlay ---------- */
+.np-modal {
+  width: min(640px, calc(100% - 32px));
+  padding: 34px 44px 28px; text-align: center;
+  background: var(--np-white);
+  border: var(--np-border-lg) solid var(--np-navy);
+  border-radius: 18px;
+  box-shadow: 7px 9px 0 var(--np-navy);
+  animation: np-pop .22s var(--np-ease-pop);
+}
+@keyframes np-pop { from { opacity: 0; transform: scale(.96); } }
+
+/* ---------- 15. Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .np *, .np *::before, .np *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
