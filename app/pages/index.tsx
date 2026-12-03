@@ -236,7 +236,7 @@ export default function HomePage({
           ''
         )}
         {/* caps the page content at 3 puzzle cards across and centers it */}
-        <div className={styles.np_container}>
+        <div className="np_container">
           <div className="marginBottom1em">
             {/* Old Today's Puzzle (swap back by uncommenting and removing <DailyPuzzle />)
             {todaysPuzzle ? (
@@ -258,15 +258,21 @@ export default function HomePage({
             )}
             */}
             {/* Display only for now: shows sample data until `puzzle` is passed in */}
-            <h2 className={styles.np_sectionTitle}>
+            <h2 className="np_sectionTitle">
               <Trans>Today&apos;s Puzzle</Trans>
             </h2>
 
-            {dailyPuzzle !== null ? (
-              <DailyPuzzle puzzle={dailyPuzzle} label="Daily" />
-            ) : (
-              ''
-            )}
+            {/* daily puzzle with the calendar on its right (see .np_todayRow in lib/NPM_style.scss) */}
+            <div className="np_todayRow">
+              {dailyPuzzle !== null ? (
+                <DailyPuzzle puzzle={dailyPuzzle} label="Daily" />
+              ) : (
+                ''
+              )}
+              {/* Calendar hidden for now; uncomment this and the import above to bring it back.
+                  Display only: shows sample data until `days` is passed in */}
+              {/* <PuzzleCalendar /> */}
+            </div>
 
             {/* <div className="flex50">
               <CreateShareSection halfWidth={true} />
@@ -281,20 +287,16 @@ export default function HomePage({
             ''
           )}
           <hr className="margin2em0" />
-          {/* Display only for now: shows sample data until `days` is passed in */}
-          {/* <div className={styles.np_calendarSection}>
-            <PuzzleCalendar />
-          </div> */}
           {/* <h2 className="marginBottom0">
             <Trans>Newest Puzzles</Trans>
           </h2> */}
-          <h2 className={styles.np_sectionTitle}>
+          <h2 className="np_sectionTitle">
             <Trans>Recent Puzzles</Trans>
           </h2>
-          <div className={styles.np_panel}>
+          <div className="np_panel">
             {user && !user.isAnonymous
               ? currentPagePuzzles.map((p) => (
-                  <div className={styles.np_card} key={p.id}>
+                  <div className="np_card" key={p.id}>
                     <PuzzleResultLink
                       puzzle={p}
                       showDate={true}
@@ -307,7 +309,7 @@ export default function HomePage({
                 ))
               : NewestLastSixDays.map((p, i) =>
                   i !== 0 ? (
-                    <div className={styles.np_card}>
+                    <div className="np_card">
                       <PuzzleResultLink
                         key={i}
                         puzzle={p}
@@ -363,9 +365,9 @@ export default function HomePage({
                   Create an account or login to see more
                 </a>
               </h2>
-              <div className={styles.np_panel}>
+              <div className="np_panel">
                 {OlderLastSixDays.map((p, i) => (
-                  <div className={styles.np_card}>
+                  <div className="np_card">
                     <PuzzleResultGhostLink
                       key={i}
                       puzzle={p}

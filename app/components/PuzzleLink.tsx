@@ -120,6 +120,10 @@ const PuzzleLink = (props: {
                   <Emoji title="Solved without helpers" symbol="🤓" />
                 )}
               </div>
+            ) : started ? (
+              <div className={styles.unfinishedEmoji}>
+                <Emoji title="Unfinished" symbol="⏱️" />
+              </div>
             ) : (
               ''
             )}
@@ -134,7 +138,7 @@ const PuzzleLink = (props: {
         >
           {props.compact ? (
             <span className={styles.np_card__head}>
-              {props.title}{' '}
+              <span className={styles.np_title}>{props.title}</span>{' '}
               {!authored && play?.t ? (
                 play.f ? (
                   <i>({timeString(play.t, false)})</i>
@@ -150,7 +154,7 @@ const PuzzleLink = (props: {
           ) : (
             <>
               <h3 className="marginBottom0">
-                {props.title}{' '}
+                <span className={styles.np_title}>{props.title}</span>{' '}
                 {!authored && play?.t ? (
                   play.f ? (
                     <i>({timeString(play.t, false)})</i>
@@ -164,7 +168,9 @@ const PuzzleLink = (props: {
                 )}
               </h3>
               {props.subTitle ? (
-                <h4 className="marginBottom0">{props.subTitle}</h4>
+                <h4 className="marginBottom0">
+                  <span className={styles.np_title}>{props.subTitle}</span>
+                </h4>
               ) : (
                 ''
               )}
@@ -364,14 +370,14 @@ export const PuzzleResultLink = ({
     contents = (
       <>
         {date}
-        {difficulty} · {authorLink}
+        {difficulty} {authorLink}
       </>
     );
   } else if (puzzle.guestConstructor && showDate) {
     contents = (
       <>
         {date}
-        {difficulty} ·{' '}
+        {difficulty}{' '}
         <Trans comment="The variable is the guest constructor's name">
           By guest constructor {guestConstructor}
         </Trans>{' '}
@@ -380,19 +386,19 @@ export const PuzzleResultLink = ({
   } else if (showDate) {
     contents = (
       <>
-        {difficulty} · {date}
+        {difficulty} {date}
       </>
     );
   } else if (showAuthor) {
     contents = (
       <>
-        {difficulty} · {authorLink}
+        {difficulty} {authorLink}
       </>
     );
   } else if (puzzle.guestConstructor) {
     contents = (
       <>
-        {difficulty} ·{' '}
+        {difficulty}{' '}
         <Trans comment="The variable is the guest constructor's name">
           By guest constructor {guestConstructor}
         </Trans>
@@ -629,35 +635,35 @@ export const PuzzleResultGhostLink = ({
   if (showDate && showAuthor) {
     contents = (
       <>
-        {difficulty} · {authorLink} · {date}
+        {difficulty} {authorLink} {date}
       </>
     );
   } else if (puzzle.guestConstructor && showDate) {
     contents = (
       <>
-        {difficulty} ·{' '}
+        {difficulty}{' '}
         <Trans comment="The variable is the guest constructor's name">
           By guest constructor {guestConstructor}
         </Trans>{' '}
-        · {date}
+        {date}
       </>
     );
   } else if (showDate) {
     contents = (
       <>
-        {difficulty} · {date}
+        {difficulty} {date}
       </>
     );
   } else if (showAuthor) {
     contents = (
       <>
-        {difficulty} · {authorLink}
+        {difficulty} {authorLink}
       </>
     );
   } else if (puzzle.guestConstructor) {
     contents = (
       <>
-        {difficulty} ·{' '}
+        {difficulty}{' '}
         <Trans comment="The variable is the guest constructor's name">
           By guest constructor {guestConstructor}
         </Trans>

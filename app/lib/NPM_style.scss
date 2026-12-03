@@ -1,0 +1,582 @@
+@use './definitions' as *;
+
+/*
+ * NPM_style.scss: styles for the new homepage components.
+ *
+ * This is a global stylesheet (imported once in pages/_app.tsx), so every
+ * class is prefixed with `np_` to avoid clashing with the rest of the site.
+ * Colors come from the --np-* tokens in lib/_definitions.scss.
+ *
+ * Sections:
+ *   1. Homepage layout        (pages/index.tsx)
+ *   2. Recent puzzle cards     (pages/index.tsx)
+ *   3. Daily puzzle card       (components/DailyPuzzle.tsx)   .np_daily__*
+ *   4. Puzzle calendar         (components/PuzzleCalendar.tsx) .np_cal__*
+ *   5. Daily puzzle + calendar row (pages/index.tsx)
+ */
+
+/* ===================================================================
+ * 1. Homepage layout
+ * =================================================================== */
+
+/* centered page content, as wide as 3 puzzle cards + 2 gaps */
+.np_container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* section headings: navy text with a short orange-to-yellow bar under it */
+.np_sectionTitle {
+  position: relative;
+
+  display: inline-block;
+
+  margin: 0 0 28px;
+  padding-bottom: 4px;
+
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--np-navy);
+}
+
+.np_sectionTitle::after {
+  content: '';
+
+  position: absolute;
+  bottom: 0;
+  left: 2px;
+
+  width: 58%;
+  height: 4px;
+  border-radius: 2px;
+
+  background: var(--np-grad);
+}
+
+/* ===================================================================
+ * 2. Recent puzzle cards
+ * =================================================================== */
+
+.np_panel {
+  display: grid;
+
+  /* at least 340px per card, but never more than 3 per row */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(min(100%, 340px), calc((100% - 2 * 22px) / 3)), 1fr)
+  );
+  gap: 22px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.np_card {
+  position: relative;
+
+  /* center the card's contents vertically when cards in a row differ in height */
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+
+  padding: 16px 18px;
+  border: 4px solid var(--np-navy);
+  border-radius: var(--np-radius-lg);
+
+  background: var(--np-white);
+  box-shadow: var(--np-shadow-lg);
+
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+
+.np_card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 8px 0 var(--np-navy);
+}
+
+/*
+ * Greyed-out cards under "Create an account or login to see more".
+ * They use PuzzleResultGhostLink, whose title <h3> sits directly in .flex1
+ * (normal cards wrap it in a link), which is how they're picked out here.
+ */
+.np_card:has(.flex1 > h3) {
+  cursor: default;
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.np_card:has(.flex1 > h3):hover {
+  transform: none;
+  box-shadow: var(--np-shadow-lg);
+}
+
+/* the PuzzleLink row inside a card: thumbnail left, text right */
+.np_card > div {
+  align-items: center;
+  width: 100%;
+  margin-bottom: 0;
+}
+
+/* ===================================================================
+ * 3. Daily puzzle card
+ * =================================================================== */
+
+.np_daily {
+  --dp-board: #2e3a94;
+  --dp-board-shadow: #161c55;
+
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: center;
+
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 24px;
+  border: 4px solid var(--np-navy);
+  border-radius: var(--np-radius-lg);
+
+  font-family: var(--np-font);
+  color: var(--np-navy);
+
+  background: var(--np-white);
+  box-shadow: var(--np-shadow-lg);
+}
+
+/* stylelint-disable-next-line media-query-no-invalid */
+@media ($small-and-up) {
+  .np_daily {
+    flex-direction: row;
+    gap: 40px;
+    align-items: center;
+    padding: 28px 36px;
+  }
+}
+
+/* grid preview */
+.np_daily__board {
+  display: grid;
+  flex-shrink: 0;
+  gap: 3px;
+
+  width: 100%;
+  max-width: 220px;
+  padding: 6px;
+  border-radius: var(--np-radius-sm);
+
+  background: var(--dp-board);
+  box-shadow: 5px 6px 0 var(--dp-board-shadow);
+}
+
+.np_daily__block,
+.np_daily__cell {
+  aspect-ratio: 1;
+}
+
+.np_daily__block {
+  background: var(--dp-board);
+}
+
+.np_daily__cell {
+  position: relative;
+  background: var(--np-cell);
+}
+
+.np_daily__cell[data-highlighted='true'] {
+  background: var(--np-teal);
+}
+
+.np_daily__cell[data-active='true'] {
+  background: var(--np-yellow);
+}
+
+.np_daily__cellNum {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* text side */
+.np_daily__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.np_daily__topRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.np_daily__label {
+  padding: 3px 8px;
+  border-radius: 4px;
+
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  background: var(--np-yellow);
+}
+
+.np_daily__date {
+  font-size: 1.35rem;
+}
+
+.np_daily__title {
+  margin: 8px 0 4px;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.np_daily__by {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+}
+
+.np_daily__clue {
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  border: 3px solid var(--np-navy);
+  border-radius: var(--np-radius);
+}
+
+.np_daily__clueLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.np_daily__clueText {
+  margin-top: 2px;
+  font-size: 1.05rem;
+}
+
+/* buttons */
+.np_daily__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.np_daily__play,
+.np_daily__print {
+  cursor: pointer;
+
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+
+  padding: 8px 16px;
+  border: 3px solid var(--np-navy);
+  border-radius: var(--np-radius-sm);
+
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--np-navy);
+
+  box-shadow: var(--np-shadow);
+
+  /* same feel as the "Begin Puzzle" button (.btn in components/Buttons.module.css):
+     turns teal on hover, presses down into its shadow on click */
+  transition:
+    transform 0.07s,
+    box-shadow 0.07s,
+    background 0.12s;
+}
+
+.np_daily__play {
+  padding-left: 20px;
+  background: var(--np-yellow);
+}
+
+.np_daily__print {
+  background: var(--np-white);
+}
+
+@media (hover: hover) {
+  .np_daily__play:hover,
+  .np_daily__print:hover {
+    transform: translate(-2px, -2px);
+    background: var(--np-teal);
+    box-shadow: 6px 6px 0 var(--np-navy);
+  }
+}
+
+.np_daily__play:active,
+.np_daily__print:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+/* ===================================================================
+ * 4. Puzzle calendar
+ * =================================================================== */
+
+.np_cal {
+  --cal-past: #8d92b0;
+  --cal-future: #c9ccd9;
+  --cal-teal-edge: #4e9aa0;
+  --cal-grey-edge: #b9bdcc;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 340px;
+  border: 4px solid var(--np-navy);
+  border-radius: var(--np-radius-lg);
+
+  font-family: var(--np-font);
+  color: var(--np-navy);
+
+  background: var(--np-white);
+  box-shadow: var(--np-shadow-lg);
+}
+
+.np_cal__loading {
+  min-height: 360px;
+}
+
+/* navy header with month and arrows */
+.np_cal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin: -4px -4px 0;
+  padding: 12px 16px 10px;
+  border-radius: var(--np-radius-lg) var(--np-radius-lg) 0 0;
+
+  color: var(--np-white);
+
+  background: var(--np-navy);
+}
+
+.np_cal__month {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.np_cal__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--np-radius-sm);
+
+  color: var(--np-slate);
+
+  background: none;
+}
+
+.np_cal__nav:hover {
+  color: var(--np-white);
+  background: var(--np-navy-2);
+}
+
+/* day grid */
+.np_cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+  justify-items: center;
+
+  padding: 10px 14px 8px;
+}
+
+.np_cal__weekday {
+  margin-bottom: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.np_cal__day {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 26px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+
+  font-size: 15px;
+  color: var(--cal-past);
+}
+
+.np_cal__day[data-future='true'] {
+  color: var(--cal-future);
+}
+
+.np_cal__num {
+  position: relative;
+}
+
+.np_cal__day[data-status] {
+  font-weight: 700;
+  color: var(--np-navy);
+}
+
+.np_cal__day[data-status='not-started'] {
+  border-color: var(--cal-grey-edge);
+  border-width: 1px;
+  background: var(--np-cell);
+}
+
+.np_cal__day[data-status='in-progress'] {
+  border-color: var(--cal-teal-edge);
+  background: var(--np-teal);
+}
+
+.np_cal__day[data-today='true']:not([data-status='solved']) {
+  border-color: var(--np-navy);
+  border-width: 2px;
+
+  font-weight: 700;
+  color: var(--np-white);
+
+  background: var(--np-navy);
+}
+
+/* scalloped sticker behind solved days */
+.np_cal__badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  width: 38px;
+  height: 38px;
+}
+
+/* "Today" summary box; margin-top: auto pushes it and the legend to the
+   bottom when the calendar is stretched to match the daily puzzle's height */
+.np_cal__today {
+  margin: auto 14px 10px;
+  padding: 6px 12px;
+  border-radius: var(--np-radius);
+
+  font-size: 0.95rem;
+
+  background: var(--np-hover);
+}
+
+.np_cal__todayLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* legend */
+.np_cal__legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+
+  margin: 0;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--np-hairline);
+
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.np_cal__legend li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.np_cal__swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--cal-grey-edge);
+  border-radius: 3px;
+}
+
+.np_cal__swatchToday {
+  border: 2px solid var(--np-navy);
+  background: var(--np-navy);
+}
+
+.np_cal__swatchNotStarted {
+  background: var(--np-cell);
+}
+
+.np_cal__swatchInProgress {
+  border-color: var(--cal-teal-edge);
+  background: var(--np-teal);
+}
+
+.np_cal__swatchSolved {
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+
+.np_cal__swatchSolved .np_cal__badge {
+  width: 20px;
+  height: 20px;
+}
+
+/* ===================================================================
+ * 5. Daily puzzle + calendar row (kept last so it can override the
+ *    component rules above)
+ * =================================================================== */
+
+/*
+ * Daily puzzle + calendar row.
+ * Narrow screens: stacked and centered.
+ * Wide screens: side by side, centered, and stretched to the same height.
+ */
+.np_todayRow {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  align-items: center;
+}
+
+.np_todayRow > .np_daily {
+  width: 100%;
+  margin: 0;
+}
+
+/* stylelint-disable-next-line media-query-no-invalid */
+@media ($huge-and-up) {
+  .np_todayRow {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .np_todayRow > .np_daily {
+    flex: 1 1 auto;
+  }
+
+  .np_todayRow > .np_cal {
+    flex: 0 0 340px;
+  }
+}

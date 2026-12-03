@@ -27,30 +27,48 @@
   color: var(--np-navy);
   /* width: 30%; */
   font-weight: 600;
-  text-decoration: underline 2px var(--np-teal);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 .np_link:hover {
-  text-decoration-color: var(--np-navy);
+  text-decoration: none;
 }
 
 /*
- * Hovering either the thumbnail or the title highlights both
- * (they are two separate links, so the shared parent watches for hover).
+ * Title text inside the link. The teal underline is hidden until the link is
+ * hovered (or focused), then grows out from left to right. It's drawn as a
+ * background so its width can animate; `clone` gives each line of a wrapped
+ * title its own underline.
  */
-.link:has(.np_link:hover) .np_link {
+.np_title {
+  padding-bottom: 2px;
+  background: linear-gradient(var(--np-teal), var(--np-teal)) left bottom / 0
+    2px no-repeat;
+  box-decoration-break: clone;
+  transition: background-size 0.25s ease-out;
+}
+
+.np_link:focus-visible .np_title,
+.link:has(.np_link:hover) .np_title {
+  background-size: 100% 2px;
+}
+
+/*
+ * Hovering either the thumbnail or the title highlights the title
+ * (they are two separate links, so the shared parent watches for hover).
+ * The grid icon (.icon) always stays navy.
+ */
+.link:has(.np_link:hover) .np_link:not(.icon) {
   /* color: var(--np-navy-2);
   text-decoration-color: var(--np-navy); */
   color: var(--np-teal);
-  text-decoration-color: var(--np-teal);
 }
 
-.link[data-started='true']:has(.np_link:hover) .np_link {
-  color: var(--error-hover);
+.link[data-started='true']:has(.np_link:hover) .np_link:not(.icon) {
+  color: var(--np-teal);
 }
 
-.link[data-completed='true']:has(.np_link:hover) .np_link {
+.link[data-completed='true']:has(.np_link:hover) .np_link:not(.icon) {
   color: var(--text);
 }
 
@@ -78,19 +96,15 @@
   text-underline-offset: 3px;
 }
 
-.link[data-started='true'] .np_link {
-  color: var(--error);
-}
-
-.link[data-completed='true'] .np_link {
+.link[data-completed='true'] .np_link:not(.icon) {
   color: var(--text);
 }
 
-.link[data-started='true'] .np_link:hover {
-  color: var(--error-hover);
+.link[data-started='true'] .np_link:not(.icon):hover {
+  color: var(--np-teal);
 }
 
-.link[data-completed='true'] .np_link:hover {
+.link[data-completed='true'] .np_link:not(.icon):hover {
   color: var(--text);
 }
 
@@ -103,6 +117,37 @@
   font-size: var(--np-thumb);
   line-height: 0;
   text-decoration: none;
+}
+
+/*
+ * Grid icon: always navy, never highlighted on hover (these selectors beat the
+ * site-wide a:hover color), except teal while the puzzle is unfinished.
+ */
+.link .icon,
+.link .icon:hover {
+  color: var(--np-navy);
+}
+
+.link[data-started='true']:not([data-completed='true']) .icon,
+.link[data-started='true']:not([data-completed='true']) .icon:hover {
+  color: var(--np-teal);
+}
+
+/* stopwatch centered in the icon's filled (bottom-left) square */
+.unfinishedEmoji {
+  position: absolute;
+  top: 50%;
+  left: 5%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 45%;
+  height: 45%;
+
+  font-size: 0.28em;
+  line-height: 1;
 }
 
 /* title */

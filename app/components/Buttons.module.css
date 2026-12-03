@@ -88,11 +88,6 @@
   box-shadow: none;
 }
 
-.btn:enabled:active {
-  transform: translate(4px, 4px);
-  box-shadow: none;
-}
-
 @media (hover: hover) {
   .btn[data-boring='true']:hover:enabled {
     color: var(--onboring);
@@ -105,9 +100,21 @@
     background-color: var(--np-teal);
   }
 
+  /* pop out on hover, like the puzzle cards */
+  .btn:hover:enabled {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--np-navy);
+  }
+
   .btn:hover:disabled {
     border-color: var(--default-text);
     color: var(--default-text);
     background-color: transparent;
   }
+}
+
+/* press in on click; comes after the hover rules so it wins while hovering */
+.btn:enabled:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
 }

@@ -11,6 +11,7 @@ import { Snackbar, SnackbarProvider } from '../components/Snackbar.js';
 import '../lib/atoms.css';
 import * as gtag from '../lib/gtag.js';
 import '../lib/style.css';
+import '../lib/NPM_style.scss';
 import {
   ERROR_COLOR,
   LINK,

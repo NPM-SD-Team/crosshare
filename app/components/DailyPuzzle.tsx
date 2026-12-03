@@ -1,6 +1,5 @@
 import { Trans } from '@lingui/react/macro';
 import { useRouter } from 'next/router';
-import styles from './DailyPuzzle.module.scss';
 import { BLOCK, DailyPuzzlePuzzle } from '../lib/types.js';
 import { slugify } from '../lib/utils.js';
 
@@ -156,9 +155,9 @@ export const DailyPuzzle = ({
     window.location.href = url;
   };
   return (
-    <div className={styles.card}>
+    <div className="np_daily">
       <div
-        className={styles.board}
+        className="np_daily__board"
         style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}
         aria-hidden="true"
       >
@@ -167,41 +166,41 @@ export const DailyPuzzle = ({
             const key = `${r}-${c}`;
             const num = numbers[r]?.[c];
             if (isBlock(puzzle.grid, r, c, rows, cols)) {
-              return <span key={key} className={styles.block} />;
+              return <span key={key} className="np_daily__block" />;
             }
             return (
               <span
                 key={key}
-                className={styles.cell}
+                className="np_daily__cell"
                 data-active={key === activeKey}
                 data-highlighted={highlighted.has(key)}
               >
-                {num ? <span className={styles.cellNum}>{num}</span> : ''}
+                {num ? <span className="np_daily__cellNum">{num}</span> : ''}
               </span>
             );
           })
         )}
       </div>
 
-      <div className={styles.info}>
-        <div className={styles.topRow}>
-          <span className={styles.label}>
+      <div className="np_daily__info">
+        <div className="np_daily__topRow">
+          <span className="np_daily__label">
             {label} · {cols}×{rows}
           </span>
-          <span className={styles.date}>
+          <span className="np_daily__date">
             {date ? new Intl.DateTimeFormat(locale ?? 'en').format(date) : ' '}
           </span>
         </div>
 
-        <h3 className={styles.title}>{puzzle.title}</h3>
-        <p className={styles.by}>
+        <h3 className="np_daily__title">{puzzle.title}</h3>
+        <p className="np_daily__by">
           <Trans comment="The variable is the name of the puzzle's constructor">
             By {author}
           </Trans>
         </p>
 
-        <div className={styles.clue}>
-          <div className={styles.clueLabel}>
+        <div className="np_daily__clue">
+          <div className="np_daily__clueLabel">
             {puzzle.clues[0]?.num}{' '}
             {puzzle.clues[0]?.dir === 0 ? (
               <Trans>Across</Trans>
@@ -209,16 +208,16 @@ export const DailyPuzzle = ({
               <Trans>Down</Trans>
             )}
           </div>
-          <div className={styles.clueText}>{puzzle.clues[0]?.clue}</div>
+          <div className="np_daily__clueText">{puzzle.clues[0]?.clue}</div>
         </div>
 
-        <div className={styles.buttons}>
-          <button type="button" className={styles.play} onClick={PlayHref}>
+        <div className="np_daily__buttons">
+          <button type="button" className="np_daily__play" onClick={PlayHref}>
             <PlayIcon />
-            <Trans>Play today&apos;s puzzle</Trans>
+            <Trans>Play Today&apos;s Puzzle</Trans>
           </button>
 
-          <button type="button" className={styles.print} onClick={PrintHref}>
+          <button type="button" className="np_daily__print" onClick={PrintHref}>
             <PrintIcon />
             <Trans>Print</Trans>
           </button>
