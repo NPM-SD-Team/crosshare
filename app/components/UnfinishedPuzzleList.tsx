@@ -42,7 +42,7 @@ export function UnfinishedPuzzleList({ user }: { user: User | undefined }) {
     hasMore: hasMoreUnfinished,
     hasPrevious: hasPreviousUnfinished,
     loadPrevious: loadPreviousUnfinished,
-  } = usePaginatedQuery(unfinishedQuery, LegacyPlayV, 4, playMapper);
+  } = usePaginatedQuery(unfinishedQuery, LegacyPlayV, 3, playMapper);
 
   if (unfinishedPuzzles.length) {
     return (
@@ -50,39 +50,43 @@ export function UnfinishedPuzzleList({ user }: { user: User | undefined }) {
         <h2 className={styles.np_sectionTitle}>
           <Trans>Unfinished Solves</Trans>
         </h2>
-        {unfinishedPuzzles.map((puzzle) => (
-          <>
-            <div className={styles.np_card}>
-              <PuzzleResultLink
-                key={puzzle.id}
-                puzzle={{ ...puzzle, blogPostPreview: null }}
-                showAuthor={true}
-                constructorPage={null}
-                constructorIsPatron={false}
-                filterTags={[]}
-              />
-            </div>
-          </>
-        ))}
+        <div className={styles.np_panel}>
+          {unfinishedPuzzles.map((puzzle) => (
+            <>
+              <div className={styles.np_card}>
+                <PuzzleResultLink
+                  key={puzzle.id}
+                  puzzle={{ ...puzzle, blogPostPreview: null }}
+                  showAuthor={true}
+                  constructorPage={null}
+                  constructorIsPatron={false}
+                  filterTags={[]}
+                />
+              </div>
+            </>
+          ))}
+        </div>
         {loadingUnfinished ? (
           <p>
             <Trans>Loading...</Trans>
           </p>
         ) : (
           <>
-            {hasPreviousUnfinished && (
-              <ButtonAsLink
-                onClick={loadPreviousUnfinished}
-                text={'← ' + t`Newer unfinished solves`}
-              />
-            )}
-            {hasPreviousUnfinished && hasMoreUnfinished && <>&nbsp;|&nbsp;</>}
-            {hasMoreUnfinished && (
-              <ButtonAsLink
-                onClick={loadMoreUnfinished}
-                text={t`Older unfinished solves` + ' →'}
-              />
-            )}
+            <div className={styles.nextPageLinks}>
+              {hasPreviousUnfinished && (
+                <ButtonAsLink
+                  onClick={loadPreviousUnfinished}
+                  text={'← ' + t`Newer unfinished solves`}
+                />
+              )}
+              {hasPreviousUnfinished && hasMoreUnfinished && <>&nbsp;|&nbsp;</>}
+              {hasMoreUnfinished && (
+                <ButtonAsLink
+                  onClick={loadMoreUnfinished}
+                  text={t`Older unfinished solves` + ' →'}
+                />
+              )}
+            </div>
           </>
         )}
       </>

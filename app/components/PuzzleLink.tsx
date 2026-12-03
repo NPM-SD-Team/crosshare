@@ -77,6 +77,7 @@ const PuzzleLink = (props: {
           'thursday',
           'friday',
           'saturday',
+          'event',
         ]
           .concat(props.filterTags)
           .includes(t)
@@ -232,12 +233,14 @@ export const AuthorLink = ({
         {/* {followButton} */}
         {allConstructors.map((guest, index) => (
           <span key={index}>
-            {index > 0 ? ', ' : ''}
             <Link
               className={styles.by}
               href={`/tags/${guest.replace(' ', '-')}`}
             >
               {guest}
+              {allConstructors.length > 1 && index < allConstructors.length - 1
+                ? ', '
+                : ''}
             </Link>
           </span>
         ))}

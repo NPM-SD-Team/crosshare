@@ -468,7 +468,7 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
           {editingAuthorTags ? (
             <div className="marginBottom1-5em">
               <TagAuthorEditor
-                userTags={state.userTags}
+                userTags={state.userTags.filter((item) => /[A-Z]/.test(item))}
                 cancel={() => {
                   setEditingAuthorTags(false);
                 }}

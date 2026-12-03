@@ -1,12 +1,13 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import type { Root } from 'hast';
+import { useContext, useState } from 'react';
 import { DailyPuzzlePuzzle, puzzleFromDB } from '../lib/types.js';
 import { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useContext } from 'react';
 import { AuthContext } from '../components/AuthContext.js';
+import { ButtonAsLink } from '../components/Buttons.js';
 import { I18nTags } from '../components/I18nTags.js';
 import { Markdown } from '../components/Markdown.js';
 import {
@@ -40,6 +41,7 @@ type HomepagePuz = LinkablePuzzle & {
 interface HomePageProps {
   dailyPuzzle: DailyPuzzlePuzzle | null;
   newest: HomepagePuz[];
+  hasMoreNewest: boolean;
   announcement: { title: string; body: Root } | null;
 }
 
@@ -83,7 +85,10 @@ const gssp: GetServerSideProps<HomePageProps> = async ({ res }) => {
     return i !== null;
   });
 
-  const [puzzlesWithoutConstructor] = await paginatedPuzzles(0, PAGE_SIZE);
+  const [puzzlesWithoutConstructor, hasMoreNewest] = await paginatedPuzzles(
+    0,
+    PAGE_SIZE + 1
+  );
   const newest = await Promise.all(
     puzzlesWithoutConstructor.map(async (p) => ({
       ...p,
@@ -119,6 +124,7 @@ const gssp: GetServerSideProps<HomePageProps> = async ({ res }) => {
       announcement,
       homepageText,
       newest: newest,
+      hasMoreNewest,
       articles,
     },
   };
@@ -130,9 +136,17 @@ export default function HomePage({
   dailyPuzzle,
   announcement,
   newest: newest,
+  hasMoreNewest,
 }: HomePageProps) {
   const router = useRouter();
   const { user } = useContext(AuthContext);
+  const [recentPages, setRecentPages] = useState<HomepagePuz[][]>([
+    newest.slice(1),
+  ]);
+  const [currentRecentPage, setCurrentRecentPage] = useState(0);
+  const [hasMoreRecent, setHasMoreRecent] = useState(hasMoreNewest);
+  const [loadingRecent, setLoadingRecent] = useState(false);
+  const [recentLoadError, setRecentLoadError] = useState(false);
   //just the newsest puzzle out of the newest filtered list
   // (unused while <DailyPuzzle /> shows sample data; uncomment with the old block)
 
@@ -150,6 +164,53 @@ export default function HomePage({
       OlderLastSixDays.push(puzzle);
     }
   });
+
+  const currentPagePuzzles = recentPages[currentRecentPage] ?? [];
+  const canGoToNextRecent =
+    currentRecentPage < recentPages.length - 1 || hasMoreRecent;
+
+  const loadMoreRecent = async () => {
+    if (currentRecentPage < recentPages.length - 1) {
+      setCurrentRecentPage(currentRecentPage + 1);
+      return;
+    }
+    if (loadingRecent || !hasMoreRecent) {
+      return;
+    }
+
+    setLoadingRecent(true);
+    setRecentLoadError(false);
+    try {
+      const lastPuzzle =
+        currentPagePuzzles[currentPagePuzzles.length - 1] ??
+        newest[newest.length - 1];
+      if (!lastPuzzle) {
+        throw new Error('No puzzle available for the newest-puzzles cursor');
+      }
+      const response = await fetch(
+        `/api/newest?after=${encodeURIComponent(lastPuzzle.id)}`
+      );
+      if (!response.ok) {
+        throw new Error(`Failed to load newest puzzles: ${response.status}`);
+      }
+      const result = (await response.json()) as {
+        puzzles: HomepagePuz[];
+        hasMore: boolean;
+      };
+      setRecentPages([...recentPages, result.puzzles]);
+      setCurrentRecentPage(currentRecentPage + 1);
+      setHasMoreRecent(result.hasMore);
+    } catch (error) {
+      console.error(error);
+      setRecentLoadError(true);
+    } finally {
+      setLoadingRecent(false);
+    }
+  };
+
+  const loadPreviousRecent = () => {
+    setCurrentRecentPage(Math.max(currentRecentPage - 1, 0));
+  };
   return (
     <>
       <Head>
@@ -214,9 +275,7 @@ export default function HomePage({
           {user && !user.isAnonymous ? (
             <>
               <hr className="margin2em0" />
-              <div className={styles.np_panel}>
-                <UnfinishedPuzzleList user={user} />
-              </div>
+              <UnfinishedPuzzleList user={user} />
             </>
           ) : (
             ''
@@ -234,23 +293,18 @@ export default function HomePage({
           </h2>
           <div className={styles.np_panel}>
             {user && !user.isAnonymous
-              ? newest.map((p, i) =>
-                  i !== 0 ? (
-                    <div className={styles.np_card}>
-                      <PuzzleResultLink
-                        key={i}
-                        puzzle={p}
-                        showDate={true}
-                        constructorPage={p.constructorPage}
-                        showAuthor={true}
-                        constructorIsPatron={p.constructorIsPatron}
-                        filterTags={[]}
-                      />
-                    </div>
-                  ) : (
-                    ''
-                  )
-                )
+              ? currentPagePuzzles.map((p) => (
+                  <div className={styles.np_card} key={p.id}>
+                    <PuzzleResultLink
+                      puzzle={p}
+                      showDate={true}
+                      constructorPage={p.constructorPage}
+                      showAuthor={true}
+                      constructorIsPatron={p.constructorIsPatron}
+                      filterTags={[]}
+                    />
+                  </div>
+                ))
               : NewestLastSixDays.map((p, i) =>
                   i !== 0 ? (
                     <div className={styles.np_card}>
@@ -269,6 +323,38 @@ export default function HomePage({
                   )
                 )}
           </div>
+          {user && !user.isAnonymous ? (
+            <div className={styles.nextPageLinks}>
+              <p className="textAlignCenter">
+                {currentRecentPage > 0 && (
+                  <ButtonAsLink
+                    onClick={loadPreviousRecent}
+                    text={'← ' + t`Newer puzzles`}
+                  />
+                )}
+                {currentRecentPage > 0 && canGoToNextRecent && (
+                  <>&nbsp;|&nbsp;</>
+                )}
+                {loadingRecent ? (
+                  <Trans>Loading...</Trans>
+                ) : (
+                  canGoToNextRecent && (
+                    <ButtonAsLink
+                      onClick={loadMoreRecent}
+                      text={t`Older puzzles` + ' →'}
+                    />
+                  )
+                )}
+              </p>
+            </div>
+          ) : (
+            ''
+          )}
+          {recentLoadError && (
+            <p role="alert" className="textAlignCenter">
+              <Trans>Unable to load more puzzles. Please try again.</Trans>
+            </p>
+          )}
 
           {!user || user.isAnonymous ? (
             <div className="margin2em0">

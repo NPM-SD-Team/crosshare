@@ -73,3 +73,20 @@
   border-radius: 2px;
   background: var(--np-grad);
 }
+.np_panel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); */
+  /* at least 340px per card, but never more than 3 per row */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(min(100%, 340px), calc((100% - 2 * 22px) / 3)), 1fr)
+  );
+  gap: 22px;
+}
+.nextPageLinks {
+  padding: 5px;
+  text-align: center !important;
+}
