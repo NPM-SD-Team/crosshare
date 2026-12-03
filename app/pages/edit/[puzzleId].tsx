@@ -520,9 +520,7 @@ const PuzzleEditor = ({
             <div className="marginBottom1-5em">
               <TagAuthorEditor
                 //says only show tags that contain a capital letter, aka a name
-                userTags={
-                  puzzle.userTags?.filter((item) => /[A-Z]/.test(item)) ?? []
-                }
+                userTags={puzzle.userTags ?? []}
                 cancel={() => {
                   setEditingAuthorTags(false);
                 }}
@@ -532,6 +530,7 @@ const PuzzleEditor = ({
                       setEditingAuthorTags(false);
 
                       puzzle.guestConstructor = newTags
+                        .filter((item) => /[A-Z]/.test(item))
                         .join(', ')
                         .replaceAll('-', ' ');
                       updateDoc(getDocRef('c', puzzle.id), {

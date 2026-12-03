@@ -678,6 +678,7 @@ export const Puzzle = ({
       const play = getPlayFromCache(user, puzzle.id);
       if (play !== null && play !== undefined && play.t !== undefined) {
         playTime = play.t;
+        state.bankedSeconds = 0;
       }
     }
     const playForUser: PlayWithoutUserT = {

@@ -2,3 +2,27 @@
   justify-content: center;
   font-size: 0.9em;
 }
+
+.date {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+
+  /* margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--muted); */
+  order: 2;
+
+  margin: 4px 0 0;
+
+  font-size: 13px;
+  color: var(--np-muted);
+}
+
+.date > :global(a) {
+  flex-basis: auto;
+  order: 0;
+  margin: 0;
+}

@@ -54,7 +54,7 @@ export const PuzzleHeading = (props: {
           )
         }
         byLine={
-          <p className="overflowWrapBreakWord">
+          <p className="overflowWrapBreakWord" style={{ display: 'ruby-text' }}>
             <DifficultyBadge puzzleRating={props.rating} />
             {' · '}
             <AuthorLink
@@ -68,14 +68,16 @@ export const PuzzleHeading = (props: {
               ''
             ) : (
               <>
-                {' · '}
-                <PublishDate
-                  useErrorColor={false}
-                  showPrivateStatus
-                  isPrivate={props.isPrivate}
-                  isPrivateUntil={props.isPrivateUntil}
-                  publishTime={props.publishTime}
-                />
+                <span className={styles.date}>
+                  {' · '}
+                  <PublishDate
+                    useErrorColor={false}
+                    showPrivateStatus
+                    isPrivate={props.isPrivate}
+                    isPrivateUntil={props.isPrivateUntil}
+                    publishTime={props.publishTime}
+                  />
+                </span>
               </>
             )}
             {props.dailyMiniDate ? (

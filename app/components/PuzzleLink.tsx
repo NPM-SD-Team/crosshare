@@ -616,13 +616,15 @@ export const PuzzleResultGhostLink = ({
     </span>
   );
   const date = (
-    <PublishDate
-      useErrorColor
-      showPrivateStatus={!!props.showPrivateStatus}
-      isPrivate={puzzle.isPrivate}
-      isPrivateUntil={puzzle.isPrivateUntil}
-      publishTime={puzzle.publishTime}
-    />
+    <span className={styles.date}>
+      <PublishDate
+        useErrorColor
+        showPrivateStatus={!!props.showPrivateStatus}
+        isPrivate={puzzle.isPrivate}
+        isPrivateUntil={puzzle.isPrivateUntil}
+        publishTime={puzzle.publishTime}
+      />
+    </span>
   );
   const guestConstructor = puzzle.guestConstructor;
   let contents: ReactNode = difficulty;

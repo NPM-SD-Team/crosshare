@@ -110,7 +110,7 @@ const gssp: GetServerSideProps<HomePageProps> = async ({ res }) => {
       dailyPuzzle = {
         id: dbPuzzle.id,
         title: puzzle.title,
-        authorName: puzzle.authorName,
+        authorName: puzzle.guestConstructor ?? puzzle.authorName,
         publishTime: puzzle.publishTime,
         grid: puzzle.grid,
         clues: puzzle.clues,

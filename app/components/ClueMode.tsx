@@ -468,7 +468,7 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
           {editingAuthorTags ? (
             <div className="marginBottom1-5em">
               <TagAuthorEditor
-                userTags={state.userTags.filter((item) => /[A-Z]/.test(item))}
+                userTags={state.userTags}
                 cancel={() => {
                   setEditingAuthorTags(false);
                 }}
@@ -480,6 +480,7 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
 
                   //the new guest constructor is all of the constructors together
                   state.guestConstructor = newTags
+                    .filter((item) => /[A-Z]/.test(item))
                     .join(', ')
                     .replaceAll('-', ' ');
                   props.dispatch(st);
