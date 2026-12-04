@@ -47,25 +47,25 @@
 .cellContainerActiveBlock {
   --current-cell-bg: repeating-linear-gradient(
     -45deg,
-    black,
-    black 10px,
-    var(--primary) 10px,
-    var(--primary) 20px
+    var(--np-board),
+    var(--np-board) 10px,
+    var(--np-yellow) 10px,
+    var(--np-yellow) 20px
   );
 }
 
 .cellContainerSelectedBlock {
   --current-cell-bg: repeating-linear-gradient(
     -45deg,
-    black,
-    black 10px,
+    var(--np-board),
+    var(--np-board) 10px,
     var(--selected-cell) 10px,
     var(--selected-cell) 20px
   );
 }
 
 .cellContainerBlock {
-  --current-cell-bg: black;
+  --current-cell-bg: var(--np-board);
 }
 
 .cellContainerShaded {
@@ -73,10 +73,10 @@
 }
 
 .cellContainerActive {
-  --current-cell-bg: var(--primary);
-  --current-cell-text: var(--onprimary);
-  --current-cell-verified: var(--verified-on-primary);
-  --current-cell-draft: var(--draft-on-primary);
+  --current-cell-bg: var(--np-yellow);
+  --current-cell-text: var(--np-ink);
+  --current-cell-verified: var(--verified-on-bg);
+  --current-cell-draft: var(--draft-on-bg);
 }
 
 .cellContainerSelected {
@@ -87,10 +87,10 @@
 }
 
 .cellContainerEntryCell {
-  --current-cell-bg: var(--lighter);
-  --current-cell-text: var(--on-lighter);
-  --current-cell-verified: var(--verified-on-lighter);
-  --current-cell-draft: var(--draft-on-lighter);
+  --current-cell-bg: var(--np-teal-soft);
+  --current-cell-text: var(--np-ink);
+  --current-cell-verified: var(--verified-on-bg);
+  --current-cell-draft: var(--draft-on-bg);
 }
 
 .cellContainerRefed {
@@ -145,14 +145,14 @@
     -45deg,
     var(--cell-bg),
     var(--cell-bg) 10px,
-    var(--primary) 10px,
-    var(--primary) 20px
+    var(--np-yellow) 10px,
+    var(--np-yellow) 20px
   );
 }
 
 .cellVisible {
-  border-top: 1px solid black;
-  border-left: 1px solid black;
+  border-top: 1px solid var(--np-grid-line);
+  border-left: 1px solid var(--np-grid-line);
   background: var(--current-cell-bg);
 }
 
@@ -196,19 +196,19 @@
 }
 
 .borderBottom {
-  border-bottom: 1px solid black;
+  border-bottom: 1px solid var(--np-grid-line);
 }
 
 .barBottom {
-  border-bottom: 0.05em solid black;
+  border-bottom: 0.05em solid var(--np-navy);
 }
 
 .borderRight {
-  border-right: 1px solid black;
+  border-right: 1px solid var(--np-grid-line);
 }
 
 .barRight {
-  border-right: 0.05em solid black;
+  border-right: 0.05em solid var(--np-navy);
 }
 
 .enteringRebus {

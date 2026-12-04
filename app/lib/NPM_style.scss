@@ -15,6 +15,17 @@
  *   5. Daily puzzle + calendar row (pages/index.tsx)
  */
 
+/* extra colors for the homepage components and the puzzle player grid */
+:root {
+  /* softer, lighter version of --np-teal (#75bfc5) */
+  --np-teal-soft: #b7d5d7;
+
+  /* puzzle grid: block squares and the thin lines between cells
+     (used by components/Cell.module.css) */
+  --np-board: #2e3a94;
+  --np-grid-line: var(--np-navy-2);
+}
+
 /* ===================================================================
  * 1. Homepage layout
  * =================================================================== */
@@ -128,7 +139,7 @@
  * =================================================================== */
 
 .np_daily {
-  --dp-board: #2e3a94;
+  --dp-board: var(--np-board);
   --dp-board-shadow: #161c55;
 
   display: flex;
@@ -189,7 +200,7 @@
 }
 
 .np_daily__cell[data-highlighted='true'] {
-  background: var(--np-teal);
+  background: var(--np-teal-soft);
 }
 
 .np_daily__cell[data-active='true'] {
