@@ -59,11 +59,14 @@ function numberGrid(
   cols: number
 ): (number | null)[][] {
   const numbers: (number | null)[][] = Array.from({ length: rows }, () =>
-    Array(cols).fill(null)
+    Array<number | null>(cols).fill(null)
   );
   let number = 0;
 
   for (let r = 0; r < rows; r += 1) {
+    const row = numbers[r];
+    if (!row) continue;
+
     for (let c = 0; c < cols; c += 1) {
       if (isBlock(grid, r, c, rows, cols)) continue;
 
@@ -75,7 +78,7 @@ function numberGrid(
         !isBlock(grid, r + 1, c, rows, cols);
 
       if (startsAcross || startsDown) {
-        numbers[r]![c] = ++number;
+        row[c] = ++number;
       }
     }
   }
@@ -113,8 +116,8 @@ export const DailyPuzzle = ({
   const date = puzzle.publishTime;
   const author = puzzle.authorName;
 
-  const rows = puzzle.size.rows !== undefined ? puzzle.size.rows : 5;
-  const cols = puzzle.size.cols !== undefined ? puzzle.size.cols : 5;
+  const rows = puzzle.size.rows;
+  const cols = puzzle.size.cols;
   const numbers = numberGrid(puzzle.grid, rows, cols);
 
   const highlighted = new Set<string>();
@@ -148,7 +151,7 @@ export const DailyPuzzle = ({
   }
 
   const PrintHref = () => {
-    window.location.href = `/api/pdf/${puzzle.id}${''}`;
+    window.location.href = `/api/pdf/${puzzle.id}`;
   };
   const url = `/puzzles/${puzzle.id}/${slugify(puzzle.title)}`;
   const PlayHref = () => {

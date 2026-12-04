@@ -271,6 +271,7 @@ const initializeState = (props: PuzzleStatsProps): BuilderState => {
     authorName: props.puzzle.authorName,
     editable: false,
     isPrivate: false,
+    isEvent: false,
     isPrivateUntil: null,
     blogPost: props.puzzle.blogPost,
     guestConstructor: props.puzzle.guestConstructor,

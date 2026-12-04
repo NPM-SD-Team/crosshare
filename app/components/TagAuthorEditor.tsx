@@ -98,7 +98,7 @@ export function TagAuthorEditor(props: TagEditorProps) {
     <>
       <h4>Add or Remove Author Tags :</h4>
       <TagList
-        tags={tags}
+        tags={tags.filter((item) => /[A-Z]/.test(item))}
         remove={(t) => {
           removeTag(t);
         }}

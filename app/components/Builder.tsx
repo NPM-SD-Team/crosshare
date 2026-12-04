@@ -205,6 +205,7 @@ const initializeState = (props: BuilderProps & AuthProps): BuilderState => {
     authorName: props.user.displayName || 'Anonymous',
     editable: true,
     isPrivate: saved?.isPrivate ?? false,
+    isEvent: saved?.isEvent ?? false,
     isPrivateUntil: saved?.isPrivateUntil ?? null,
     blogPost: saved?.blogPost ?? null,
     guestConstructor: saved?.guestConstructor ?? null,
