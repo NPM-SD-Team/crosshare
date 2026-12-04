@@ -33,6 +33,7 @@ function getState(
     authorName: 'bar',
     editable: true,
     isPrivate: true,
+    isEvent: false,
     isPrivateUntil: null,
     contestAnswers: null,
     contestHasPrize: false,

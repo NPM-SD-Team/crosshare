@@ -251,6 +251,7 @@ function getPuzzleState(): PuzzleState {
     autocheck: false,
     dismissedKeepTrying: false,
     dismissedSuccess: false,
+    restartVersion: 0,
     moderating: false,
     showingEmbedOverlay: false,
     displaySeconds: 0,
