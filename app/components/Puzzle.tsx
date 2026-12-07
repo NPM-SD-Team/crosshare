@@ -1685,6 +1685,7 @@ export const Puzzle = ({
                 contestRevealed={state.contestRevealed}
                 contestRevealDelay={puzzle.contestRevealDelay}
                 shareButtonText={puzzle.constructorPage?.st}
+                isAdmin={props.isAdmin}
               />
             ) : (
               ''
@@ -1717,6 +1718,7 @@ export const Puzzle = ({
                   dismissMessage={t`Begin Puzzle`}
                   message={t`Ready to get started?`}
                   loadingPlayState={loadingPlayState || !state.loadedPlayState}
+                  isAdmin={props.isAdmin}
                 />
               ) : isSlate ? (
                 <SlatePause dispatch={dispatch} />
@@ -1727,6 +1729,7 @@ export const Puzzle = ({
                   dismissMessage={t`Resume`}
                   message={t`Your puzzle is paused`}
                   loadingPlayState={loadingPlayState || !state.loadedPlayState}
+                  isAdmin={props.isAdmin}
                 />
               )
             ) : (

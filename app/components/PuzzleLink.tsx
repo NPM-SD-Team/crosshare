@@ -318,6 +318,7 @@ export function toLinkablePuzzle({
 export const PuzzleResultLink = ({
   fullWidth,
   puzzle,
+  showRating,
   showDate,
   showBlogPost,
   showAuthor,
@@ -332,6 +333,7 @@ export const PuzzleResultLink = ({
   fullWidth?: boolean;
   puzzle: LinkablePuzzle;
   showDate?: boolean;
+  showRating?: boolean;
   showBlogPost?: boolean;
   showPrivateStatus?: boolean;
   showAuthor: boolean;
@@ -344,7 +346,9 @@ export const PuzzleResultLink = ({
   addQueryString?: string;
   compact?: boolean;
 }) => {
-  const difficulty = <DifficultyBadge puzzleRating={puzzle.rating} />;
+  const difficulty = (
+    <DifficultyBadge puzzleRating={showRating ? puzzle.rating : null} />
+  );
   const authorLink = (
     <AuthorLink
       authorName={puzzle.authorName}

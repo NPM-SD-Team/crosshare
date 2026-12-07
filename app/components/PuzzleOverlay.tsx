@@ -71,12 +71,14 @@ interface SuccessOverlayProps extends PuzzleOverlayBaseProps {
   contestRevealed?: boolean;
   contestRevealDelay?: number | null;
   shareButtonText?: string;
+  isAdmin: boolean;
 }
 interface BeginPauseProps extends PuzzleOverlayBaseProps {
   overlayType: OverlayType.BeginPause;
   dismissMessage: string;
   message: string;
   loadingPlayState: boolean;
+  isAdmin: boolean;
 }
 
 export const PuzzleOverlay = (props: SuccessOverlayProps | BeginPauseProps) => {
@@ -144,6 +146,18 @@ export const PuzzleOverlay = (props: SuccessOverlayProps | BeginPauseProps) => {
     }
   }
 
+  const filteredAutoTags = !props.isAdmin
+    ? props.puzzle.autoTags?.filter(
+        (t) =>
+          ![
+            'rating-0-1200',
+            'rating-1200-1500',
+            'rating-1500-1800',
+            'rating-1800-up',
+          ].includes(t)
+      )
+    : props.puzzle.autoTags;
+
   return (
     <Overlay
       coverImage={props.coverImage}
@@ -172,8 +186,8 @@ export const PuzzleOverlay = (props: SuccessOverlayProps | BeginPauseProps) => {
       )}
       <PuzzleHeading
         dailyMiniDate={props.puzzle.dailyMiniDate}
-        tags={(props.puzzle.userTags ?? []).concat(props.puzzle.autoTags ?? [])}
-        rating={props.puzzle.rating}
+        tags={(props.puzzle.userTags ?? []).concat(filteredAutoTags ?? [])}
+        rating={props.isAdmin ? props.puzzle.rating : null}
         publishTime={props.publishTime}
         isPrivate={props.puzzle.isPrivate}
         isPrivateUntil={props.puzzle.isPrivateUntil}

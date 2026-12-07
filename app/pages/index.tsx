@@ -22,6 +22,7 @@ import ParentWebsiteHeader from '../components/ParentWebsiteHeader.js';
 import { UnfinishedPuzzleList } from '../components/UnfinishedPuzzleList.js';
 import { ArticleT, validate } from '../lib/article.js';
 import { ConstructorPageBarebones } from '../lib/constructorPage.js';
+import { withBasePath } from '../lib/basePath.js';
 import { AdminSettingsV } from '../lib/dbtypes.js';
 import { getCollection } from '../lib/firebaseAdminWrapper.js';
 import { markdownToHast } from '../lib/markdown/markdown.js';
@@ -188,7 +189,7 @@ export default function HomePage({
         throw new Error('No puzzle available for the newest-puzzles cursor');
       }
       const response = await fetch(
-        `/api/newest?after=${encodeURIComponent(lastPuzzle.id)}`
+        withBasePath(`/api/newest?after=${encodeURIComponent(lastPuzzle.id)}`)
       );
       if (!response.ok) {
         throw new Error(`Failed to load newest puzzles: ${response.status}`);
@@ -211,6 +212,7 @@ export default function HomePage({
   const loadPreviousRecent = () => {
     setCurrentRecentPage(Math.max(currentRecentPage - 1, 0));
   };
+  const ctxt = useContext(AuthContext);
   return (
     <>
       <Head>
@@ -300,6 +302,7 @@ export default function HomePage({
                     <PuzzleResultLink
                       puzzle={p}
                       showDate={true}
+                      showRating={ctxt.isAdmin}
                       constructorPage={p.constructorPage}
                       showAuthor={true}
                       constructorIsPatron={p.constructorIsPatron}
@@ -361,7 +364,11 @@ export default function HomePage({
           {!user || user.isAnonymous ? (
             <div className="margin2em0">
               <h2 className="marginBottom0">
-                <a href="/account" target="_blank" rel="noopener noreferrer">
+                <a
+                  href={withBasePath('/account')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Create an account or login to see more
                 </a>
               </h2>
