@@ -23,7 +23,7 @@
 
 .item[data-active='true'],
 .item[data-active='true']:hover {
-  background-color: var(--np-teal-soft);
+  background-color: var(--lighter);
 }
 
 .item[data-refed='true'] {
@@ -44,7 +44,7 @@
 }
 
 .item[data-cross='true'] .outer {
-  border-left: 1em solid var(--np-teal-soft);
+  border-left: 1em solid var(--lighter);
 }
 
 .label {

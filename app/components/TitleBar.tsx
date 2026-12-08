@@ -1,9 +1,10 @@
-/* eslint-disable @next/next/no-img-element */
 'use client';
 
-import Link from 'next/link';
-import { withBasePath } from '../lib/basePath.js';
-import styles from './TitleBar.module.scss';
+/*
+ * Puzzle page title: big navy title with the orange-to-yellow underline,
+ * then "By author" on the left and the publish date on the right.
+ * Styles: .np_titleBar* in lib/NPM_style.scss.
+ */
 
 interface TitleBarProps {
   title: string;
@@ -19,40 +20,21 @@ export default function TitleBar({
   const publicationDate = new Date(publishedAt);
 
   return (
-    <>
-      <header className={styles.header}>
-        <div className={styles.brand}>
-          <Link
-            href="https://nebraskapublicmedia.org/"
-            aria-label="Go to the NPM home page"
-            className={styles.logoLink}
-          >
-            <img
-              src={withBasePath('/Logo.png')}
-              alt=""
-              width={36}
-              height={36}
-              className={styles.logo}
-            />
-          </Link>
-          <div className={styles.titleDetails}>
-            <h1 className={styles.title}>{title}</h1>
-            <p className={styles.author}>by {author}</p>
-          </div>
-        </div>
-
+    <header className="np_titleBar">
+      <h1 className="np_titleBar__title">{title}</h1>
+      <div className="np_titleBar__meta">
+        <p className="np_titleBar__author">By {author}</p>
         <time
-          className={styles.publishedDate}
+          className="np_titleBar__date"
           dateTime={publicationDate.toISOString()}
         >
           {publicationDate.toLocaleDateString(undefined, {
-            weekday: 'long',
-            month: 'short',
+            month: 'numeric',
             day: 'numeric',
             year: 'numeric',
           })}
         </time>
-      </header>
-    </>
+      </div>
+    </header>
   );
 }

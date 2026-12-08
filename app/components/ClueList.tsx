@@ -5,6 +5,7 @@ import { Position, directionString } from '../lib/types.js';
 import { CluedEntry } from '../lib/viewableGrid.js';
 import { PuzzleAction } from '../reducers/commonActions.js';
 import { ClickedEntryAction } from '../reducers/gridReducer.js';
+import { clsx } from '../lib/utils.js';
 import styles from './ClueList.module.scss';
 import { ClueText } from './ClueText.js';
 
@@ -68,7 +69,7 @@ const ClueListItem = memo(function ClueListItem({
       data-conceal={props.conceal}
       data-dim={Boolean(props.entry.completedWord && props.dimCompleted)}
       data-entering-rebus={props.isEnteringRebus}
-      className={styles.item}
+      className={clsx('np_clue', styles.item)}
       ref={ref}
       key={props.entry.index}
     >
@@ -79,14 +80,14 @@ const ClueListItem = memo(function ClueListItem({
         tabIndex={0}
         onClick={click}
       >
-        <div className={styles.outer}>
-          <div className={styles.label}>
+        <div className={clsx('np_clue__outer', styles.outer)}>
+          <div className={clsx('np_clue__label', styles.label)}>
             {props.entry.labelNumber}
             <span className={styles.direction}>
               {directionString(props.entry.direction)}
             </span>
           </div>
-          <div className={styles.clueText}>
+          <div className={clsx('np_clue__text', styles.clueText)}>
             <div>
               <ClueText entry={props.entry} hast={props.hast} />
             </div>
@@ -176,9 +177,11 @@ export const ClueList = (props: ClueListProps): React.JSX.Element => {
     );
   });
   return (
-    <div className={styles.listWrapper}>
-      <div className={styles.listHeader}>{props.header}</div>
-      <div ref={ref} className={styles.list}>
+    <div className={clsx('np_clues', styles.listWrapper)}>
+      <div className={clsx('np_clues__header', styles.listHeader)}>
+        {props.header}
+      </div>
+      <div ref={ref} className={clsx('np_clues__list', styles.list)}>
         <ol className="margin0 padding0">{clues}</ol>
       </div>
     </div>

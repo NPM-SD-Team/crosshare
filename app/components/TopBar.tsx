@@ -65,6 +65,7 @@ export const TopBarDropDown = (props: TopBarDropdownProps) => {
         text={props.text || undefined}
         icon={props.icon}
         hoverText={props.hoverText}
+        hasPopup
       />
       <Overlay onClick={close} closeCallback={close} hidden={!dropped}>
         <div
@@ -240,6 +241,8 @@ const TopBarLinkContents = (props: TopBarLinkCommonProps) => {
 interface TopBarLinkProps extends TopBarLinkCommonProps {
   onClick?: () => void;
   hoverText?: string;
+  /** True when the button opens a dropdown menu */
+  hasPopup?: boolean;
 }
 
 export const TopBarLink = (props: TopBarLinkProps) => {
@@ -248,6 +251,7 @@ export const TopBarLink = (props: TopBarLinkProps) => {
     <button
       title={props.hoverText || props.text}
       data-slate={isSlate}
+      aria-haspopup={props.hasPopup ? 'menu' : undefined}
       className={styles.topBarLink}
       onClick={props.onClick}
     >

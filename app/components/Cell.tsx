@@ -67,27 +67,38 @@ export const Cell = memo(function Cell(props: CellProps) {
   }, []);
 
   // TODO replace this w/ data attributes and do all of this in CSS
+  // `state` mirrors containerClass as a data attribute so global stylesheets
+  // (lib/NPM_style.scss) can restyle cells without touching Cell.module.css.
   let containerClass: string | undefined;
+  let state: string | undefined;
   if (props.isEnteringRebus && props.active) {
-    /* noop */
+    state = 'rebus';
   } else if (props.isBlock && props.active) {
     containerClass = styles.cellContainerActiveBlock;
+    state = 'active-block';
   } else if (props.isBlock && props.selected) {
     containerClass = styles.cellContainerSelectedBlock;
+    state = 'selected-block';
   } else if (props.isBlock) {
     containerClass = styles.cellContainerBlock;
+    state = 'block';
   } else if (props.cellColor !== undefined) {
     containerClass = styles.cellContainerShaded;
+    state = 'shaded';
   } else if (props.isEnteringRebus) {
     /* noop */
   } else if (props.active) {
     containerClass = styles.cellContainerActive;
+    state = 'active';
   } else if (props.selected) {
     containerClass = styles.cellContainerSelected;
+    state = 'selected';
   } else if (props.entryCell && !props.isSelecting) {
     containerClass = styles.cellContainerEntryCell;
+    state = 'entry';
   } else if (props.refedCell) {
     containerClass = styles.cellContainerRefed;
+    state = 'refed';
   }
 
   const filledValue =
@@ -117,7 +128,13 @@ export const Cell = memo(function Cell(props: CellProps) {
 
   return (
     <div
-      className={clsx(styles.cellContainer, useCQ && styles.cq, containerClass)}
+      className={clsx(
+        'np_cell',
+        styles.cellContainer,
+        useCQ && styles.cq,
+        containerClass
+      )}
+      data-state={state}
       style={{
         width: `${100 / props.gridWidth}%`,
         paddingBottom: `${100 / props.gridWidth}%`,
@@ -142,7 +159,17 @@ export const Cell = memo(function Cell(props: CellProps) {
           }
         }}
         style={{ ...(!useCQ && { fontSize: `${cqw}px` }) }}
+        data-hidden={props.hidden}
+        data-bar-right={
+          !props.hidden &&
+          props.barRight &&
+          props.column !== props.gridWidth - 1
+        }
+        data-bar-bottom={
+          !props.hidden && props.barBottom && props.row !== props.gridHeight - 1
+        }
         className={clsx(
+          'np_cell__inner',
           styles.cell,
           props.hidden && props.active && styles.cellHiddenActive,
           !props.hidden && styles.cellVisible,
@@ -165,7 +192,7 @@ export const Cell = memo(function Cell(props: CellProps) {
       >
         {!props.isBlock || (props.isEnteringRebus && props.active) ? (
           <>
-            <div className={styles.number}>
+            <div className={clsx('np_cell__num', styles.number)}>
               {props.wasRevealed ? (
                 <div className={styles.eye}>
                   <FaEye />

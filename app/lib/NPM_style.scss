@@ -13,17 +13,16 @@
  *   3. Daily puzzle card       (components/DailyPuzzle.tsx)   .np_daily__*
  *   4. Puzzle calendar         (components/PuzzleCalendar.tsx) .np_cal__*
  *   5. Daily puzzle + calendar row (pages/index.tsx)
+ *   6. Puzzle page                 (components/Puzzle.tsx)        .np_player, .np_*
  */
 
-/* extra colors for the homepage components and the puzzle player grid */
+/* extra colors for the homepage components and the puzzle page */
 :root {
   /* softer, lighter version of --np-teal (#75bfc5) */
   --np-teal-soft: #b7d5d7;
 
-  /* puzzle grid: block squares and the thin lines between cells
-     (used by components/Cell.module.css) */
+  /* crossword board (behind the tiles; also shows through as blocks) */
   --np-board: #2e3a94;
-  --np-grid-line: var(--np-navy-2);
 }
 
 /* ===================================================================
@@ -263,6 +262,9 @@
   padding: 8px 14px;
   border: 3px solid var(--np-navy);
   border-radius: var(--np-radius);
+
+  /* same grey as the grid's open tiles (.np_daily__cell) */
+  background: var(--np-cell);
 }
 
 .np_daily__clueLabel {
@@ -590,4 +592,739 @@
   .np_todayRow > .np_cal {
     flex: 0 0 340px;
   }
+}
+
+/* ===================================================================
+ * 6. Puzzle page
+ *
+ * Everything is scoped under .np_player (the page wrapper in
+ * components/Puzzle.tsx; not added for the Slate embed). The puzzle's own
+ * CSS modules still provide the defaults; these rules sit on top, using
+ * global hook classes added to the components:
+ *
+ *   .np_titleBar*    TitleBar.tsx         title, byline, date
+ *   .np_controls*    PuzzleControls.tsx   navy control bar
+ *   .np_layout*      Page.tsx             board / clue bar / clue lists layout
+ *   .np_cell*        Cell.tsx             grid tiles (data-state = active, entry, block…)
+ *   .np_clues, .np_clue*  ClueList.tsx    Across / Down cards
+ *   .np_clueBar*     PuzzleClueBar.tsx    current clue under the grid
+ *   .np_keys*        ShortcutLegend.tsx   keyboard shortcut legend
+ *
+ * Selectors are a little longer than usual on purpose: they need to beat the
+ * CSS-module rules they override no matter which stylesheet loads first.
+ * =================================================================== */
+
+.np_player {
+  /* board frame: padding + border on each side */
+  --np-board-pad: 6px;
+  --np-board-edge: 4px;
+  --np-board-chrome: calc(2 * (var(--np-board-pad) + var(--np-board-edge)));
+
+  /* room left for the card shadows (they hang off the right / bottom) */
+  --np-shadow-room: 8px;
+  --np-gap: 12px;
+  --np-cluebar-h: 64px;
+
+  /* height of the row under the board (clue bar, or the legend if taller) */
+  --np-bottom-h: var(--np-cluebar-h);
+
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 10px 0;
+
+  font-family: var(--np-font);
+  color: var(--np-navy);
+}
+
+/* --- title, byline, date ------------------------------------------ */
+
+.np_titleBar__title {
+  position: relative;
+
+  display: inline-block;
+
+  margin: 0 0 6px;
+  padding-bottom: 6px;
+
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--np-navy);
+}
+
+/* orange-to-yellow underline, like the homepage section titles */
+.np_titleBar__title::after {
+  content: '';
+
+  position: absolute;
+  bottom: 0;
+  left: 2px;
+
+  width: 40%;
+  height: 3px;
+  border-radius: 2px;
+
+  background: var(--np-grad);
+}
+
+.np_titleBar__meta {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+
+  font-size: 0.9rem;
+}
+
+.np_titleBar__author {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.np_titleBar__date {
+  flex-shrink: 0;
+}
+
+/* --- control bar ---------------------------------------------------- */
+
+.np_controls {
+  scrollbar-width: none;
+
+  overflow-x: auto;
+  display: flex;
+  align-items: center;
+
+  height: 44px;
+  margin: 8px 0 12px;
+  padding: 0 6px;
+  border-radius: var(--np-radius);
+
+  color: var(--np-white);
+
+  background: var(--np-navy);
+}
+
+.np_controls .np_controls__left,
+.np_controls .np_controls__leftItems,
+.np_controls .np_controls__right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 100%;
+}
+
+.np_controls .np_controls__right {
+  margin-left: auto;
+}
+
+/* every button / link in the bar */
+.np_controls :is(a, button) {
+  cursor: pointer;
+
+  position: relative;
+
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+
+  height: 30px;
+  margin: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: var(--np-radius-sm);
+
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--np-white);
+  text-decoration: none;
+  white-space: nowrap;
+
+  background: none;
+}
+
+.np_controls :is(a, button):hover,
+.np_controls :is(a, button):focus-visible {
+  color: var(--np-white);
+  text-decoration: none;
+  background: var(--np-navy-2);
+}
+
+/* text */
+.np_controls :is(a, button) > span + span {
+  margin-left: 0;
+  font-size: 1rem;
+}
+
+/* icon */
+.np_controls :is(a, button) > span:first-child,
+.np_controls .np_controls__home svg {
+  display: inline-flex;
+  font-size: 1.1rem;
+}
+
+/* left side is icons only, except the timer */
+.np_controls
+  .np_controls__left
+  :is(a, button)
+  > span
+  + span:not([data-keep-text='true']) {
+  display: none;
+}
+
+/* thin dividers between items */
+.np_controls .np_controls__left :is(a, button)::before,
+.np_controls .np_controls__right > :is(a, button) + :is(a, button)::before {
+  content: '';
+
+  position: absolute;
+  top: 20%;
+  left: -1px;
+
+  width: 1px;
+  height: 60%;
+
+  background: rgb(255 255 255 / 35%);
+}
+
+/* --- layout: board + clue bar, clue lists + legend --------------------
+ *
+ * The Page.tsx wrappers (.np_layout__gridArea / __clueArea) get
+ * display: contents so their children sit directly in one CSS grid:
+ *
+ *   phones            tablets / desktop
+ *   [ board    ]      [ board    ] [ across / down ]
+ *   [ clue bar ]      [ clue bar ] [ legend        ]
+ */
+
+.np_player .np_layout {
+  display: grid;
+  grid-template-columns: auto;
+  gap: var(--np-gap);
+  place-content: start center;
+
+  padding: 0 var(--np-shadow-room) var(--np-shadow-room) 0;
+}
+
+.np_player .np_layout .np_layout__gridArea,
+.np_player .np_layout .np_layout__clueArea {
+  display: contents;
+}
+
+/* replaced by the clue bar's arrows */
+.np_player .np_layout .np_layout__tinyNav {
+  display: none;
+}
+
+.np_player .np_layout .np_layout__board {
+  grid-column: 1;
+  grid-row: 1;
+
+  /* the frame is added outside the cells */
+  box-sizing: content-box;
+
+  /* biggest grid that fits the width and the height left over after the
+     clue bar (cq units = the .np_layout box) */
+  width: min(
+    100cqw - var(--np-board-chrome) - var(--np-shadow-room),
+    (
+        100cqh - var(--np-board-chrome) - var(--np-gap) - var(
+            --np-bottom-h
+          ) - var(--np-shadow-room)
+      ) *
+      var(--aspect-ratio)
+  );
+  height: min(
+    (100cqw - var(--np-board-chrome) - var(--np-shadow-room)) /
+      var(--aspect-ratio),
+    100cqh - var(--np-board-chrome) - var(--np-gap) - var(--np-bottom-h) - var(
+        --np-shadow-room
+      )
+  );
+  margin: 0;
+  padding: var(--np-board-pad);
+  border: var(--np-board-edge) solid var(--np-navy);
+  border-radius: var(--np-radius-lg);
+
+  background: linear-gradient(
+    135deg,
+    var(--np-navy-light) 0%,
+    var(--np-board) 65%
+  );
+  box-shadow: var(--np-shadow-lg);
+}
+
+.np_player .np_layout .np_layout__header {
+  overflow: visible;
+  display: block;
+  grid-column: 1;
+  grid-row: 2;
+
+  height: auto;
+}
+
+/* clue lists and legend: tablets and up only */
+.np_player .np_layout .np_layout__lists,
+.np_player .np_layout .np_layout__footer {
+  display: none;
+}
+
+/* stylelint-disable-next-line media-query-no-invalid */
+@media ($small-and-up) {
+  .np_player {
+    --np-gap: 16px;
+
+    padding: 16px 20px 0;
+  }
+
+  .np_titleBar__title {
+    font-size: 2.2rem;
+  }
+
+  .np_titleBar__meta {
+    font-size: 0.95rem;
+  }
+
+  .np_controls {
+    height: 50px;
+    margin: 6px 0 16px;
+    padding: 0 10px;
+  }
+
+  .np_controls :is(a, button) {
+    margin: 0 1px;
+    padding: 0 10px;
+  }
+
+  .np_player .np_layout {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .np_player .np_layout .np_layout__board {
+    width: min(
+      58cqw - var(--np-board-chrome),
+      (
+          100cqh - var(--np-board-chrome) - var(--np-gap) - var(
+              --np-bottom-h
+            ) - var(--np-shadow-room)
+        ) *
+        var(--aspect-ratio)
+    );
+    height: min(
+      (58cqw - var(--np-board-chrome)) / var(--aspect-ratio),
+      100cqh - var(--np-board-chrome) - var(--np-gap) - var(
+          --np-bottom-h
+        ) - var(--np-shadow-room)
+    );
+  }
+
+  /* Across over Down; "contain: size" stops long lists from stretching the
+     row, so the cards end level with the board */
+  .np_player .np_layout .np_layout__lists {
+    contain: size;
+    overflow: visible;
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    gap: var(--np-gap);
+
+    height: auto;
+  }
+
+  .np_player .np_layout .np_layout__list {
+    overflow: hidden;
+    display: flex;
+    flex: 1 1 0;
+
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    border: 4px solid var(--np-navy);
+    border-radius: var(--np-radius-lg);
+
+    background: var(--np-white);
+    box-shadow: var(--np-shadow-lg);
+  }
+}
+
+/* stylelint-disable-next-line media-query-no-invalid */
+@media ($large-and-up) {
+  .np_titleBar__title {
+    font-size: 2.75rem;
+  }
+
+  .np_player .np_layout .np_layout__board {
+    width: min(
+      46cqw - var(--np-board-chrome),
+      (
+          100cqh - var(--np-board-chrome) - var(--np-gap) - var(
+              --np-bottom-h
+            ) - var(--np-shadow-room)
+        ) *
+        var(--aspect-ratio)
+    );
+    height: min(
+      (46cqw - var(--np-board-chrome)) / var(--aspect-ratio),
+      100cqh - var(--np-board-chrome) - var(--np-gap) - var(
+          --np-bottom-h
+        ) - var(--np-shadow-room)
+    );
+  }
+
+  /* Across and Down side by side */
+  .np_player .np_layout .np_layout__lists {
+    flex-direction: row;
+  }
+
+  /* right side of the control bar: words instead of icons */
+  .np_controls
+    .np_controls__right
+    :is(a, button)
+    > span:first-child:not(:only-child) {
+    display: none;
+  }
+
+  /* little chevron on Check / Reveal (buttons that open a menu) */
+  .np_controls .np_controls__right button[aria-haspopup]::after {
+    content: '';
+
+    transform: rotate(45deg);
+
+    width: 6px;
+    height: 6px;
+    margin: -4px 0 0 2px;
+    border-right: 2px solid currentcolor;
+    border-bottom: 2px solid currentcolor;
+  }
+}
+
+/* keyboard legend: wide screens with a mouse (so a real keyboard is likely) */
+/* stylelint-disable-next-line media-query-no-invalid */
+@media ($large-and-up) and (hover: hover) and (pointer: fine) {
+  .np_player {
+    --np-bottom-h: 80px;
+  }
+
+  .np_player .np_layout .np_layout__footer {
+    display: block;
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* --- grid tiles ------------------------------------------------------- */
+
+/* plain open tile (no data-state) */
+.np_player .np_cell:not([data-state]) {
+  --current-cell-bg: var(--np-cell);
+  --current-cell-text: var(--np-navy);
+}
+
+/* the rest of the word you're on */
+.np_player .np_cell[data-state='entry'] {
+  --current-cell-bg: var(--np-teal-soft);
+  --current-cell-text: var(--np-navy);
+  --current-cell-verified: var(--verified-on-bg);
+  --current-cell-draft: var(--draft-on-bg);
+}
+
+/* the square you're on */
+.np_player .np_cell[data-state='active'] {
+  --current-cell-bg: var(--np-yellow);
+  --current-cell-text: var(--np-navy);
+  --current-cell-verified: var(--verified-on-bg);
+  --current-cell-draft: var(--draft-on-bg);
+}
+
+/* blocks are see-through, so the board shows through */
+.np_player .np_cell[data-state='block'] {
+  --current-cell-bg: transparent;
+}
+
+/* each tile gets a transparent edge; two neighbors' edges make the gap
+   where the board shows through */
+.np_player .np_cell .np_cell__inner[data-hidden='false'] {
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+}
+
+/* thick walls in barred puzzles */
+.np_player .np_cell .np_cell__inner[data-bar-right='true'] {
+  border-right: 0.06em solid var(--np-navy);
+}
+
+.np_player .np_cell .np_cell__inner[data-bar-bottom='true'] {
+  border-bottom: 0.06em solid var(--np-navy);
+}
+
+.np_player .np_cell .np_cell__num {
+  left: 0.12em;
+  font-weight: 400;
+}
+
+/* --- current clue bar (under the board) ------------------------------- */
+
+.np_clueBar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+
+  height: var(--np-cluebar-h);
+  padding: 0 6px;
+  border: 4px solid var(--np-navy);
+  border-radius: var(--np-radius-lg);
+
+  color: var(--np-navy);
+
+  background: var(--np-white);
+  box-shadow: var(--np-shadow-lg);
+}
+
+.np_clueBar__nav {
+  cursor: pointer;
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--np-radius-sm);
+
+  font-size: 1.2rem;
+  color: var(--np-navy);
+
+  background: none;
+}
+
+.np_clueBar__nav:hover {
+  background: var(--np-hover);
+}
+
+.np_clueBar__body {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.np_clueBar__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* up to two lines of clue */
+.np_clueBar__text {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.np_clueBar__text[data-conceal='true'] {
+  color: transparent;
+  text-shadow: 0 0 1em var(--conceal-text);
+}
+
+/* --- Across / Down cards ---------------------------------------------- */
+
+.np_player .np_clues {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.np_player .np_clues .np_clues__header {
+  display: block;
+
+  height: auto;
+  margin: 0 6px;
+  padding: 10px 18px 8px;
+  border-bottom: 1px solid var(--np-hairline);
+
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--np-navy);
+  text-transform: none;
+  letter-spacing: 0;
+
+  background: none;
+}
+
+.np_player .np_clues .np_clues__list {
+  overflow-y: auto;
+  flex: 1 1 auto;
+
+  min-height: 0;
+  max-height: none;
+  padding: 8px 8px 8px 10px;
+}
+
+.np_player .np_clues .np_clues__list .np_clue {
+  margin-bottom: 2px;
+  border-radius: var(--np-radius-sm);
+  background-color: transparent;
+}
+
+.np_player .np_clues .np_clues__list .np_clue:hover {
+  background-color: var(--np-hover);
+}
+
+.np_player .np_clues .np_clues__list .np_clue[data-active='true'] {
+  background-color: var(--np-teal-soft);
+}
+
+.np_player .np_clues .np_clues__list .np_clue[data-refed='true'] {
+  background-color: var(--secondary);
+}
+
+.np_player .np_clues .np_clues__list .np_clue__outer {
+  align-items: stretch;
+  padding: 3px 8px 3px 6px;
+  border-left: 0;
+}
+
+.np_player .np_clues .np_clues__list .np_clue__label {
+  flex-shrink: 0;
+
+  width: 2em;
+  padding: 0;
+
+  font-weight: 400;
+  color: var(--np-navy);
+  text-align: left;
+}
+
+.np_player .np_clues .np_clues__list .np_clue__label::after {
+  content: '.';
+}
+
+/* the crossing clue: number in a slate badge */
+.np_player
+  .np_clues
+  .np_clues__list
+  .np_clue[data-cross='true']
+  .np_clue__label {
+  width: 1.5em;
+  margin-right: 0.5em;
+  padding-top: 1px;
+  border-radius: 4px;
+
+  color: var(--np-white);
+  text-align: center;
+
+  background: var(--np-slate);
+}
+
+.np_player
+  .np_clues
+  .np_clues__list
+  .np_clue[data-cross='true']
+  .np_clue__label::after {
+  content: none;
+}
+
+.np_player .np_clues .np_clues__list .np_clue__text {
+  color: var(--np-navy);
+}
+
+.np_player .np_clues .np_clues__list .np_clue[data-dim='true'] .np_clue__text {
+  color: var(--np-slate);
+}
+
+.np_player
+  .np_clues
+  .np_clues__list
+  .np_clue[data-conceal='true']
+  .np_clue__text {
+  color: transparent;
+}
+
+/* --- keyboard shortcut legend ---------------------------------------- */
+
+.np_keys {
+  display: flex;
+  gap: var(--np-gap);
+  padding: 2px 4px 0;
+  font-size: 0.95rem;
+}
+
+.np_keys__group {
+  display: grid;
+  flex: 1 1 0;
+  gap: 4px;
+  align-content: start;
+
+  margin: 0;
+}
+
+.np_keys__group + .np_keys__group {
+  padding-left: var(--np-gap);
+  border-left: 1px solid var(--np-hairline);
+}
+
+.np_keys__row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.np_keys__combo {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+}
+
+.np_keys__part {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.np_keys__plus {
+  margin: 0 3px;
+  font-size: 0.75rem;
+  color: var(--np-slate);
+}
+
+.np_keys__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--np-navy);
+  border-radius: 5px;
+
+  font-family: inherit;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--np-navy);
+
+  background: var(--np-white);
+  box-shadow: 1px 2px 0 var(--np-navy);
+}
+
+.np_keys__label {
+  margin: 0;
 }

@@ -23,7 +23,7 @@ interface TinyNavButtonProps {
 const TinyNavButton = ({ isLeft, dispatch }: TinyNavButtonProps) => {
   return (
     <button
-      className={styles.tinyNav}
+      className={clsx('np_layout__tinyNav', styles.tinyNav)}
       aria-label={isLeft ? 'Previous Entry' : 'Next Entry'}
       onClick={(e) => {
         e.preventDefault();
@@ -48,6 +48,8 @@ interface SquareAndColsProps {
   left: ReactNode;
   right: ReactNode;
   header?: ReactNode;
+  /** Shown under the clue lists (e.g. the puzzle page's shortcut legend) */
+  footer?: ReactNode;
   leftIsActive: boolean;
   dispatch: Dispatch<KeypressAction | PasteAction>;
 }
@@ -63,10 +65,10 @@ export const SquareAndCols = (props: SquareAndColsProps) => {
   }, []);
 
   return (
-    <div className={styles.container} ref={containerRef}>
-      <div className={styles.gridArea}>
+    <div className={clsx('np_layout', styles.container)} ref={containerRef}>
+      <div className={clsx('np_layout__gridArea', styles.gridArea)}>
         <div
-          className={styles.gridHeader}
+          className={clsx('np_layout__header', styles.gridHeader)}
           data-show-header={props.header !== undefined}
         >
           {props.header}
@@ -81,22 +83,36 @@ export const SquareAndCols = (props: SquareAndColsProps) => {
               '--cqh': `${cqh}px`,
             } as CSSProperties
           }
-          className={styles.grid}
+          className={clsx('np_layout__board', styles.grid)}
         >
           {props.square}
         </div>
       </div>
-      <div data-slate={isSlate} className={styles.clueArea}>
+      <div
+        data-slate={isSlate}
+        className={clsx('np_layout__clueArea', styles.clueArea)}
+      >
         <TinyNavButton isLeft dispatch={props.dispatch} />
-        <div className={styles.clueWrapper}>
-          <div data-active={props.leftIsActive} className={styles.clueCol}>
+        <div className={clsx('np_layout__lists', styles.clueWrapper)}>
+          <div
+            data-active={props.leftIsActive}
+            className={clsx('np_layout__list', styles.clueCol)}
+          >
             {props.left}
           </div>
-          <div data-active={!props.leftIsActive} className={styles.clueCol}>
+          <div
+            data-active={!props.leftIsActive}
+            className={clsx('np_layout__list', styles.clueCol)}
+          >
             {props.right}
           </div>
         </div>
         <TinyNavButton dispatch={props.dispatch} />
+        {props.footer !== undefined ? (
+          <div className="np_layout__footer">{props.footer}</div>
+        ) : (
+          ''
+        )}
       </div>
     </div>
   );

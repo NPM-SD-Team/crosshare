@@ -75,6 +75,7 @@ import {
 import {
   allSolutions,
   isMetaSolution,
+  clsx,
   logAsyncErrors,
   slugify,
   timeString,
@@ -148,9 +149,11 @@ import {
 } from './SlateIcons.js';
 import { SlateBegin, SlatePause } from './SlateOverlays.js';
 import { useSnackbar } from './Snackbar.js';
+import { PuzzleClueBar } from './PuzzleClueBar.js';
+import { PuzzleControls } from './PuzzleControls.js';
+import { ShortcutLegend } from './ShortcutLegend.js';
 import { SolverPreferencesList } from './SolverPreferencesList.js';
 import {
-  TopBar,
   TopBarDropDown,
   TopBarDropDownLink,
   TopBarDropDownLinkA,
@@ -1050,12 +1053,22 @@ export const Puzzle = ({
           />
         }
         header={
-          <AboveTheGridClue
-            entry={entry}
-            hast={hast}
-            shouldConceal={shouldConceal}
-          />
+          isSlate ? (
+            <AboveTheGridClue
+              entry={entry}
+              hast={hast}
+              shouldConceal={shouldConceal}
+            />
+          ) : (
+            <PuzzleClueBar
+              entry={entry}
+              hast={hast}
+              shouldConceal={shouldConceal}
+              dispatch={dispatch}
+            />
+          )
         }
+        footer={isSlate ? undefined : <ShortcutLegend />}
         left={
           <ClueList
             wasEntryClick={state.wasEntryClick}
@@ -1097,53 +1110,6 @@ export const Puzzle = ({
   const checkRevealMenus = useMemo(
     () => (
       <>
-        <TopBarDropDown
-          icon={isSlate ? <Reveal /> : <FaEye />}
-          text={t`Reveal`}
-          contentWidth={160}
-        >
-          {() => (
-            <>
-              <TopBarDropDownLink
-                icon={<RevealSquare />}
-                text={t`Reveal Square`}
-                onClick={() => {
-                  const ca: CheatAction = {
-                    type: 'CHEAT',
-                    unit: CheatUnit.Square,
-                    isReveal: true,
-                  };
-                  dispatch(ca);
-                }}
-              />
-              <TopBarDropDownLink
-                icon={<RevealEntry />}
-                text={t`Reveal Word`}
-                onClick={() => {
-                  const ca: CheatAction = {
-                    type: 'CHEAT',
-                    unit: CheatUnit.Entry,
-                    isReveal: true,
-                  };
-                  dispatch(ca);
-                }}
-              />
-              <TopBarDropDownLink
-                icon={<RevealPuzzle />}
-                text={t`Reveal Puzzle`}
-                onClick={() => {
-                  const ca: CheatAction = {
-                    type: 'CHEAT',
-                    unit: CheatUnit.Puzzle,
-                    isReveal: true,
-                  };
-                  dispatch(ca);
-                }}
-              />
-            </>
-          )}
-        </TopBarDropDown>
-        {isSlate ? <SlateButtonMargin /> : ''}
         {!state.autocheck ? (
           <TopBarDropDown
             contentWidth={170}
@@ -1208,6 +1174,53 @@ export const Puzzle = ({
             }}
           />
         )}
+        {isSlate ? <SlateButtonMargin /> : ''}
+        <TopBarDropDown
+          icon={isSlate ? <Reveal /> : <FaEye />}
+          text={t`Reveal`}
+          contentWidth={160}
+        >
+          {() => (
+            <>
+              <TopBarDropDownLink
+                icon={<RevealSquare />}
+                text={t`Reveal Square`}
+                onClick={() => {
+                  const ca: CheatAction = {
+                    type: 'CHEAT',
+                    unit: CheatUnit.Square,
+                    isReveal: true,
+                  };
+                  dispatch(ca);
+                }}
+              />
+              <TopBarDropDownLink
+                icon={<RevealEntry />}
+                text={t`Reveal Word`}
+                onClick={() => {
+                  const ca: CheatAction = {
+                    type: 'CHEAT',
+                    unit: CheatUnit.Entry,
+                    isReveal: true,
+                  };
+                  dispatch(ca);
+                }}
+              />
+              <TopBarDropDownLink
+                icon={<RevealPuzzle />}
+                text={t`Reveal Puzzle`}
+                onClick={() => {
+                  const ca: CheatAction = {
+                    type: 'CHEAT',
+                    unit: CheatUnit.Puzzle,
+                    isReveal: true,
+                  };
+                  dispatch(ca);
+                }}
+              />
+            </>
+          )}
+        </TopBarDropDown>
       </>
     ),
     [state.autocheck, isSlate]
@@ -1469,7 +1482,10 @@ export const Puzzle = ({
             <meta key="description" name="description" content={description} />
           </Head>
           <SlateColorTheme />
-          <div data-slate={isSlate} className={styles.wrapper}>
+          <div
+            data-slate={isSlate}
+            className={clsx(styles.wrapper, !isSlate && 'np_player')}
+          >
             <div className={styles.headerWrap}>
               {isSlate && !('removeHeader' in router.query) ? (
                 <SlateHeader
@@ -1490,7 +1506,7 @@ export const Puzzle = ({
                     : puzzle.authorName
                 }
               ></TitleBar>
-              <TopBar title={puzzle.title}>
+              <PuzzleControls title={puzzle.title}>
                 {!loadingPlayState ? (
                   !state.success ? (
                     <>
@@ -1504,9 +1520,16 @@ export const Puzzle = ({
                       ) : (
                         ''
                       )}
-                      <div className={styles.topBarLeft}>
+                      <div
+                        className={clsx(styles.topBarLeft, 'np_controls__left')}
+                      >
                         {moreMenu}
-                        <div className={styles.topBarLeftControls}>
+                        <div
+                          className={clsx(
+                            styles.topBarLeftControls,
+                            'np_controls__leftItems'
+                          )}
+                        >
                           {/*printing button, printer */}
                           <TopBarLinkA
                             href={`/api/pdf/${puzzle.id}${isSlate ? '?slate=1' : ''}`}
@@ -1539,7 +1562,12 @@ export const Puzzle = ({
                           )}
                         </div>
                       </div>
-                      <div className={styles.topBarRight}>
+                      <div
+                        className={clsx(
+                          styles.topBarRight,
+                          'np_controls__right'
+                        )}
+                      >
                         <TopBarLink
                           icon={
                             state.clueView ? (
@@ -1582,6 +1610,7 @@ export const Puzzle = ({
                         {checkRevealMenus}
                         <TopBarLink
                           icon={<Rebus />}
+                          text={t`Rebus`}
                           onClick={() => {
                             const kpa: KeypressAction = {
                               type: 'KEYPRESS',
@@ -1596,9 +1625,16 @@ export const Puzzle = ({
                   ) : (
                     <>
                       {isSlate ? <div className="flexGrow1" /> : ''}
-                      <div className={styles.topBarLeft}>
+                      <div
+                        className={clsx(styles.topBarLeft, 'np_controls__left')}
+                      >
                         {moreMenu}
-                        <div className={styles.topBarLeftControls}>
+                        <div
+                          className={clsx(
+                            styles.topBarLeftControls,
+                            'np_controls__leftItems'
+                          )}
+                        >
                           {/*printing button, printer */}
                           <TopBarLinkA
                             href={`/api/pdf/${puzzle.id}${isSlate ? '?slate=1' : ''}`}
@@ -1606,7 +1642,12 @@ export const Puzzle = ({
                           />
                         </div>
                       </div>
-                      <div className={styles.topBarRight}>
+                      <div
+                        className={clsx(
+                          styles.topBarRight,
+                          'np_controls__right'
+                        )}
+                      >
                         <TopBarLink
                           icon={
                             state.clueView ? (
@@ -1663,10 +1704,14 @@ export const Puzzle = ({
                 ) : (
                   <>
                     {isSlate ? <div className="flexGrow1" /> : ''}
-                    <div className={styles.topBarLeft}>{moreMenu}</div>
+                    <div
+                      className={clsx(styles.topBarLeft, 'np_controls__left')}
+                    >
+                      {moreMenu}
+                    </div>
                   </>
                 )}
-              </TopBar>
+              </PuzzleControls>
             </div>
             {state.filled &&
             !state.success &&
