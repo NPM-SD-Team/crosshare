@@ -197,15 +197,8 @@ function autoTag(state: BuilderState, locale: string | undefined): string[] {
     locale: dateFnsLocale,
   });
 
-  if (!state.isEvent) {
-    const index = auto.indexOf('event');
-    if (index !== -1) {
-      auto.splice(index, 1, text.toLowerCase());
-      return auto;
-    }
+  if (!state.userTags.includes('event')) {
     auto.push(text.toLowerCase());
-  } else {
-    auto.push('event');
   }
 
   return auto;
@@ -800,8 +793,17 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
               <input
                 className="marginRight1em"
                 type="checkbox"
-                checked={state.isEvent}
+                checked={state.userTags.includes('event')}
                 onChange={(e) => {
+                  if (!state.userTags.includes('event')) {
+                    state.userTags.push('event');
+                  } else {
+                    //remove if already there
+                    const index = state.userTags.indexOf('event');
+                    if (index > -1) {
+                      state.userTags.splice(index, 1);
+                    }
+                  }
                   const spa: SetEventAction = {
                     type: 'SETEVENT',
                     value: e.target.checked,

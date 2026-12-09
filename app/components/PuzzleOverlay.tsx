@@ -158,6 +158,7 @@ export const PuzzleOverlay = (props: SuccessOverlayProps | BeginPauseProps) => {
       )
     : props.puzzle.autoTags;
 
+  const timestampMinus6Days = Date.now() - 7 * 24 * 60 * 60 * 1000;
   return (
     <Overlay
       coverImage={props.coverImage}
@@ -218,13 +219,21 @@ export const PuzzleOverlay = (props: SuccessOverlayProps | BeginPauseProps) => {
             ) : (
               <>
                 <div className="marginBottom1em">{props.message}</div>
-                <Button
-                  onClick={() => {
-                    window.parent.postMessage({ type: 'resume' }, '*');
-                    props.dispatch({ type: 'RESUMEACTION' });
-                  }}
-                  text={props.dismissMessage}
-                />
+                {(props.user && !props.user.isAnonymous) ||
+                (props.puzzle.isPrivateUntil ?? props.puzzle.publishTime) >=
+                  timestampMinus6Days ||
+                props.puzzle.autoTags?.includes('event') ? (
+                  <Button
+                    onClick={() => {
+                      window.parent.postMessage({ type: 'resume' }, '*');
+                      props.dispatch({ type: 'RESUMEACTION' });
+                    }}
+                    text={props.dismissMessage}
+                  />
+                ) : (
+                  <p>This puzzle is older than a week. Please login to play.</p>
+                )}
+
                 <p className="marginTop1em">{loginButton}</p>
                 {props.downsOnly ? (
                   <p className="marginTop1em">

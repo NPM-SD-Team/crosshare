@@ -65,14 +65,19 @@ export const DifficultyBadge = (props: {
       text = 'easy';
     }
   }
+  const ctxt = useContext(AuthContext);
   return (
     <>
       <span
         onClick={() => {
-          setShowingExplainer(true);
+          if (ctxt.isAdmin) {
+            setShowingExplainer(true);
+          }
         }}
         onKeyDown={() => {
-          setShowingExplainer(true);
+          if (ctxt.isAdmin) {
+            setShowingExplainer(true);
+          }
         }}
         role={'button'}
         tabIndex={-1}

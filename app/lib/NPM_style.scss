@@ -233,6 +233,12 @@
 
 .np_daily__date {
   font-size: 1.35rem;
+  color: var(--np-navy);
+}
+
+.np_daily__date:hover {
+  text-decoration: none;
+  color: var(--np-teal);
 }
 
 .np_daily__title {
@@ -240,11 +246,22 @@
   font-size: 1.9rem;
   font-weight: 600;
   line-height: 1.15;
+  color: var(--np-navy);
+}
+
+.np_daily__title:hover {
+  text-decoration: none;
+  color: var(--np-teal);
 }
 
 .np_daily__by {
   margin: 0 0 12px;
   font-size: 0.95rem;
+  color: var(--np-muted);
+}
+.np_daily__by:hover {
+  text-decoration: none;
+  color: var(--np-teal);
 }
 
 .np_daily__clue {

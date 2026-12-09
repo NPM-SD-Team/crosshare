@@ -18,7 +18,6 @@ import {
 import { DailyPuzzle } from '../components/DailyPuzzle.js';
 import { DefaultTopBar } from '../components/TopBar.js';
 import ParentWebsiteHeader from '../components/ParentWebsiteHeader.js';
-// import { PuzzleCalendar } from '../components/PuzzleCalendar.js';
 import { UnfinishedPuzzleList } from '../components/UnfinishedPuzzleList.js';
 import { ArticleT, validate } from '../lib/article.js';
 import { ConstructorPageBarebones } from '../lib/constructorPage.js';
@@ -112,7 +111,7 @@ const gssp: GetServerSideProps<HomePageProps> = async ({ res }) => {
         id: dbPuzzle.id,
         title: puzzle.title,
         authorName: puzzle.guestConstructor ?? puzzle.authorName,
-        publishTime: puzzle.publishTime,
+        publishTime: puzzle.isPrivateUntil ?? puzzle.publishTime,
         grid: puzzle.grid,
         clues: puzzle.clues,
         size: puzzle.size,

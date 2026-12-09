@@ -2,6 +2,10 @@ import { Trans } from '@lingui/react/macro';
 import { useRouter } from 'next/router';
 import { BLOCK, DailyPuzzlePuzzle } from '../lib/types.js';
 import { slugify } from '../lib/utils.js';
+import { format } from 'date-fns/format';
+import { Locale, es, it } from 'date-fns/locale';
+import { Link } from './Link.js';
+import { withBasePath } from '../lib/basePath.js';
 
 /*
  * Daily puzzle feature card (display only).
@@ -113,7 +117,9 @@ export const DailyPuzzle = ({
 }) => {
   const { locale } = useRouter();
 
-  const date = puzzle.publishTime;
+  const localeMap: Record<string, Locale> = { es, it, pseudo: es };
+  const dateFnsLocale = locale ? localeMap[locale] : undefined;
+  const date = format(puzzle.publishTime, 'EEEE', { locale: dateFnsLocale });
   const author = puzzle.authorName;
 
   const rows = puzzle.size.rows;
@@ -151,9 +157,9 @@ export const DailyPuzzle = ({
   }
 
   const PrintHref = () => {
-    window.location.href = `/api/pdf/${puzzle.id}`;
+    window.location.href = withBasePath(`/api/pdf/${puzzle.id}`);
   };
-  const url = `/puzzles/${puzzle.id}/${slugify(puzzle.title)}`;
+  const url = withBasePath(`/puzzles/${puzzle.id}/${slugify(puzzle.title)}`);
   const PlayHref = () => {
     window.location.href = url;
   };
@@ -190,15 +196,17 @@ export const DailyPuzzle = ({
           <span className="np_daily__label">
             {label} · {cols}×{rows}
           </span>
-          <span className="np_daily__date">
-            {date ? new Intl.DateTimeFormat(locale ?? 'en').format(date) : ' '}
-          </span>
+          <Link href={`/tags/${date}`}>
+            <span className="np_daily__date">{date ? date : ' '}</span>
+          </Link>
         </div>
 
-        <h3 className="np_daily__title">{puzzle.title}</h3>
+        <Link href={`/puzzles/${puzzle.id}/${slugify(puzzle.title)}`}>
+          <h3 className="np_daily__title">{puzzle.title}</h3>
+        </Link>
         <p className="np_daily__by">
           <Trans comment="The variable is the name of the puzzle's constructor">
-            By {author}
+            By {<Link href={`/tags/${author}`}>{author}</Link>}
           </Trans>
         </p>
 

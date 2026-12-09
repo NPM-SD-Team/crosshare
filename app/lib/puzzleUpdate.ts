@@ -12,6 +12,9 @@ import { isUserPatron } from './patron.js';
 import { sizeTag } from './sizeTag.js';
 import { Timestamp } from './timestamp.js';
 import { buildTagIndex, eqSet } from './utils.js';
+import { useRouter } from 'next/router';
+import { Locale, es, it } from 'date-fns/locale';
+import { format } from 'date-fns/format';
 
 async function deleteNotifications(
   puzzleId: string,
@@ -137,6 +140,19 @@ function autoTag(p: DBPuzzleT) {
     } else {
       auto.push('rating-1800-up');
     }
+  }
+
+  const { locale } = useRouter();
+  const localeMap: Record<string, Locale> = { es, it, pseudo: es };
+  const dateFnsLocale = locale ? localeMap[locale] : undefined;
+  //EEEE is a format code for weekdays, it means format the full name not just the first 3 letters
+  //these question marks mean if privateUntil is null then use todays date for the auto tag
+  const text = format(p.pvu?.toDate() ?? Date.now(), 'EEEE', {
+    locale: dateFnsLocale,
+  });
+
+  if (!p.tg_u?.includes('event')) {
+    auto.push(text.toLowerCase());
   }
 
   return auto;

@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
+import { useContext } from 'react';
 import type { Root } from 'hast';
 import { GetServerSideProps } from 'next';
 import Head from 'next/head';
@@ -8,14 +9,17 @@ import { ErrorPage } from '../../components/ErrorPage.js';
 import { I18nTags } from '../../components/I18nTags.js';
 import { Link } from '../../components/Link.js';
 import { Markdown } from '../../components/Markdown.js';
+import { AuthContext } from '../../components/AuthContext.js';
 import {
   LinkablePuzzle,
   PuzzleResultLink,
+  PuzzleResultGhostLink,
 } from '../../components/PuzzleLink.js';
 import { TagList } from '../../components/TagList.js';
 import { DefaultTopBar } from '../../components/TopBar.js';
 import { ArticleT } from '../../lib/article.js';
 import { ConstructorPageBarebones } from '../../lib/constructorPage.js';
+import { withBasePath } from '../../lib/basePath.js';
 import { markdownToHast } from '../../lib/markdown/markdown.js';
 import { paginatedPuzzles } from '../../lib/paginatedPuzzles.js';
 import { isUserPatron } from '../../lib/patron.js';
@@ -93,6 +97,7 @@ const gssp: GetServerSideProps<PageProps> = async ({ res, params }) => {
       constructorIsPatron: await isUserPatron(p.authorId),
     }))
   );
+
   res.setHeader('Cache-Control', 'public, max-age=1800, s-maxage=3600');
   return {
     props: {
@@ -136,6 +141,20 @@ export default function TagPageHandler(props: PageProps) {
     ? props.article.c
     : t`The latest public puzzles tagged with ${displayTags}`;
 
+  const timestampMinus6Days = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const NewestLastSixDays: LinkablePuzzle[] = [];
+  const OlderLastSixDays: LinkablePuzzle[] = [];
+  props.puzzles.forEach((puzzle) => {
+    if (
+      puzzle.publishTime >= timestampMinus6Days ||
+      (puzzle.isPrivateUntil && puzzle.isPrivateUntil >= timestampMinus6Days)
+    ) {
+      NewestLastSixDays.push(puzzle);
+    } else {
+      OlderLastSixDays.push(puzzle);
+    }
+  });
+  const ctxt = useContext(AuthContext);
   return (
     <>
       <Head>
@@ -186,17 +205,64 @@ export default function TagPageHandler(props: PageProps) {
         ) : (
           ''
         )}
-        {props.puzzles.map((p, i) => (
-          <PuzzleResultLink
-            key={i}
-            puzzle={p}
-            showDate={true}
-            constructorPage={p.constructorPage}
-            constructorIsPatron={p.constructorIsPatron}
-            showAuthor={true}
-            filterTags={props.tags}
-          />
-        ))}
+        <div className="np_panel">
+          {ctxt.user && !ctxt.user.isAnonymous
+            ? props.puzzles.map((p, i) => (
+                <div className="np_card">
+                  <PuzzleResultLink
+                    key={i}
+                    puzzle={p}
+                    showDate={true}
+                    constructorPage={p.constructorPage}
+                    constructorIsPatron={p.constructorIsPatron}
+                    showAuthor={true}
+                    filterTags={props.tags}
+                  />
+                </div>
+              ))
+            : NewestLastSixDays.map((p, i) => (
+                <div className="np_card">
+                  <PuzzleResultLink
+                    key={i}
+                    puzzle={p}
+                    showDate={true}
+                    showAuthor={true}
+                    constructorIsPatron={false}
+                    filterTags={[]}
+                  />
+                </div>
+              ))}
+        </div>
+        {!ctxt.user || ctxt.user.isAnonymous ? (
+          <div className="margin2em0">
+            <h2 className="marginBottom0">
+              <a
+                href={withBasePath('/account')}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Create an account or login to see more
+              </a>
+            </h2>
+            <div className="np_panel">
+              {OlderLastSixDays.map((p, i) => (
+                <div className="np_card">
+                  <PuzzleResultGhostLink
+                    key={i}
+                    puzzle={p}
+                    showDate={true}
+                    showAuthor={true}
+                    constructorIsPatron={false}
+                    filterTags={[]}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          ''
+        )}
+
         {props.nextPage || props.prevPage !== null ? (
           <p className="textAlignCenter">
             {props.prevPage !== null ? (
