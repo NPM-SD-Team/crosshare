@@ -12,8 +12,6 @@ import { isUserPatron } from './patron.js';
 import { sizeTag } from './sizeTag.js';
 import { Timestamp } from './timestamp.js';
 import { buildTagIndex, eqSet } from './utils.js';
-import { useRouter } from 'next/router';
-import { Locale, es, it } from 'date-fns/locale';
 import { format } from 'date-fns/format';
 
 async function deleteNotifications(
