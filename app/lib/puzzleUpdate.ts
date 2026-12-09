@@ -147,9 +147,7 @@ function autoTag(p: DBPuzzleT) {
     locale: es,
   });
 
-  if (!p.tg_u?.includes('event')) {
-    auto.push(text.toLowerCase());
-  }
+  auto.push(text.toLowerCase());
 
   return auto;
 }

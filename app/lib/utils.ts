@@ -52,7 +52,22 @@ export function buildTagIndex(
   userTags: string[] | undefined,
   autoTags: string[] | undefined
 ): string[] {
-  const allTags = (userTags ?? []).concat(autoTags ?? []);
+  const allTags = userTags?.includes('event')
+    ? userTags
+        .concat(autoTags ?? [])
+        .filter(
+          (t) =>
+            ![
+              'sunday',
+              'monday',
+              'tuesday',
+              'wednesday',
+              'thursday',
+              'friday',
+              'saturday',
+            ].includes(t)
+        )
+    : (userTags ?? []).concat(autoTags ?? []);
   const normalized = Array.from(
     new Set(allTags.map(normalizeTag).filter((s) => s.length >= TAG_LENGTH_MIN))
   ).sort();
