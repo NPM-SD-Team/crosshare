@@ -142,13 +142,10 @@ function autoTag(p: DBPuzzleT) {
     }
   }
 
-  const { locale } = useRouter();
-  const localeMap: Record<string, Locale> = { es, it, pseudo: es };
-  const dateFnsLocale = locale ? localeMap[locale] : undefined;
   //EEEE is a format code for weekdays, it means format the full name not just the first 3 letters
   //these question marks mean if privateUntil is null then use todays date for the auto tag
   const text = format(p.pvu?.toDate() ?? Date.now(), 'EEEE', {
-    locale: dateFnsLocale,
+    locale: es,
   });
 
   if (!p.tg_u?.includes('event')) {
