@@ -23,6 +23,26 @@
 
   /* crossword board (behind the tiles; also shows through as blocks) */
   --np-board: #2e3a94;
+
+  /* the square you're on (puzzle page and daily widget): yellow from the
+     top-left to the middle, fading to the title underline's red-orange in
+     the bottom-right corner */
+  --np-active-cell: linear-gradient(
+    135deg,
+    var(--np-yellow) 0%,
+    var(--np-yellow) 50%,
+    #f26a3b 100%
+  );
+}
+
+/* No focus ring after a mouse click or tap. The old base rule
+   (button:focus in lib/style.css) drew the browser's black-and-white ring
+   on every clicked button; keyboard focus still gets the navy ring from
+   .np :focus-visible. */
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* ===================================================================
@@ -203,7 +223,7 @@
 }
 
 .np_daily__cell[data-active='true'] {
-  background: var(--np-yellow);
+  background: var(--np-active-cell);
 }
 
 .np_daily__cellNum {
@@ -743,14 +763,24 @@
   text-decoration: none;
   white-space: nowrap;
 
-  background: none;
+  /* teal underline, hidden until hover; grows out from the centre
+     (same effect as the puzzle titles in components/PuzzleLink.module.scss) */
+  background: linear-gradient(var(--np-teal), var(--np-teal)) center bottom /
+    0 3px no-repeat;
+
+  transition: background-size 0.25s ease-out;
+}
+
+.np_controls :is(a, button):focus:not(:focus-visible) {
+  background-color: transparent;
 }
 
 .np_controls :is(a, button):hover,
 .np_controls :is(a, button):focus-visible {
   color: var(--np-white);
   text-decoration: none;
-  background: var(--np-navy-2);
+  background-color: transparent;
+  background-size: calc(100% - 8px) 3px;
 }
 
 /* text */
@@ -857,13 +887,23 @@
   box-shadow: var(--np-shadow-lg);
 }
 
+/* The clue bar's slot is a fixed height (the board is sized around it);
+   long clues make the bar grow downwards over what's below instead of
+   shrinking the board. */
 .np_player .np_layout .np_layout__header {
+  position: relative;
+  z-index: 2;
+
   overflow: visible;
   display: block;
   grid-column: 1;
   grid-row: 2;
 
-  height: auto;
+  /* width 0 + min-width 100%: fill the board's column without a long clue
+     widening it */
+  width: 0;
+  min-width: 100%;
+  height: var(--np-cluebar-h);
 }
 
 /* clue lists and legend: tablets and up only */
@@ -1034,12 +1074,19 @@
   --current-cell-draft: var(--draft-on-bg);
 }
 
-/* the square you're on */
+/* the square you're on (gradient defined in :root above) */
 .np_player .np_cell[data-state='active'] {
-  --current-cell-bg: var(--np-yellow);
+  --current-cell-bg: var(--np-active-cell);
   --current-cell-text: var(--np-navy);
   --current-cell-verified: var(--verified-on-bg);
   --current-cell-draft: var(--draft-on-bg);
+}
+
+/* typing a rebus (Esc): teal tile with a navy ring */
+.np_player .np_cell[data-state='rebus'] {
+  --current-cell-bg: var(--np-teal);
+  --current-cell-text: var(--np-navy);
+  --primary: var(--np-navy);
 }
 
 /* blocks are see-through, so the board shows through */
@@ -1075,8 +1122,9 @@
   gap: 6px;
   align-items: center;
 
-  height: var(--np-cluebar-h);
-  padding: 0 6px;
+  box-sizing: border-box;
+  min-height: var(--np-cluebar-h);
+  padding: 6px;
   border: 4px solid var(--np-navy);
   border-radius: var(--np-radius-lg);
 
@@ -1104,10 +1152,13 @@
   color: var(--np-navy);
 
   background: none;
+
+  transition: transform 0.15s ease-out;
 }
 
-.np_clueBar__nav:hover {
-  background: var(--np-hover);
+.np_clueBar__nav:hover,
+.np_clueBar__nav:focus-visible {
+  transform: scale(1.3);
 }
 
 .np_clueBar__body {
@@ -1125,14 +1176,8 @@
   letter-spacing: 0.04em;
 }
 
-/* up to two lines of clue */
+/* the whole clue, however many lines */
 .np_clueBar__text {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-
   font-size: 1.1rem;
   line-height: 1.2;
 }

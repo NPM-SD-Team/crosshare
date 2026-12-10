@@ -36,13 +36,13 @@
 
 /*
  * Title text inside the link. The teal underline is hidden until the link is
- * hovered (or focused), then grows out from left to right. It's drawn as a
+ * hovered (or focused), then grows out from the centre. It's drawn as a
  * background so its width can animate; `clone` gives each line of a wrapped
  * title its own underline.
  */
 .np_title {
   padding-bottom: 2px;
-  background: linear-gradient(var(--np-teal), var(--np-teal)) left bottom / 0
+  background: linear-gradient(var(--np-teal), var(--np-teal)) center bottom / 0
     2px no-repeat;
   box-decoration-break: clone;
   transition: background-size 0.25s ease-out;
