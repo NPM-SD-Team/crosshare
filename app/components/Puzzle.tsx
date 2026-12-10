@@ -1449,7 +1449,10 @@ export const Puzzle = ({
             <meta
               key="og:image"
               property="og:image"
-              content={'https://crosshare.org/api/ogimage/' + puzzle.id}
+              content={
+                'https://labs.nebraskapublicmedia.org/crosswords/api/ogimage/' +
+                puzzle.id
+              }
             />
             <meta
               key="og:image:width"
