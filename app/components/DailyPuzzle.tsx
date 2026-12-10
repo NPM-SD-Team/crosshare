@@ -205,9 +205,7 @@ export const DailyPuzzle = ({
           <h3 className="np_daily__title">{puzzle.title}</h3>
         </Link>
         <p className="np_daily__by">
-          <Trans comment="The variable is the name of the puzzle's constructor">
-            By {<Link href={`/tags/${author}`}>{author}</Link>}
-          </Trans>
+          By {<Link href={`/tags/${author}`}>{author}</Link>}
         </p>
 
         <div className="np_daily__clue">
