@@ -1,11 +1,17 @@
 <?xml version="1.0" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 20010904//EN"
  "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg version="1.0" xmlns="http://www.w3.org/2000/svg"
- width="149.000000pt" height="144.000000pt" viewBox="0 0 149.000000 144.000000"
- preserveAspectRatio="xMidYMid meet">
-
-<g transform="translate(0.000000,144.000000) scale(0.100000,-0.100000)"
-fill="#000000" stroke="none">
-</g>
-</svg>
+<svg class="header-logo header-logo--desktop" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 143.84299 143.34256" aria-labelledby="headerlogotitle">
+      <title id="headerlogotitle">Nebraska Public Media</title>
+            <defs>
+              <radialGradient id="radial-gradient--desktop" cx="133.20928" cy="74.00693" r="131.4095" gradientUnits="userSpaceOnUse">
+                <stop offset="0.30066" stop-color="#0f1e8c"></stop>
+                <stop offset="0.39923" stop-color="#0e1b7f"></stop>
+                <stop offset="0.6035" stop-color="#0c176b"></stop>
+                <stop offset="0.80526" stop-color="#0a155e"></stop>
+                <stop offset="1" stop-color="#0a145a"></stop>
+              </radialGradient>
+            </defs>
+            <path d="M57.29207,77.01427l.41641,12.04484a1.31759,1.31759,0,0,1-1.33514,1.363l-45.6196-.6352A8.26262,8.26262,0,0,0,2.379,98.2673l.98,37.03089a8.26261,8.26261,0,0,0,8.80031,8.02633l119.59843-7.84162a6.72913,6.72913,0,0,0,6.28-7.06l-1.572-30.59471a6.72913,6.72913,0,0,0-6.62657-6.38316l-46.238-.64381a6.04014,6.04014,0,0,1-3.13865-.931l-21.709-13.69512A.95327.95327,0,0,0,57.29207,77.01427Z" style="fill:url(#radial-gradient--desktop)"></path>
+            <path d="M126.90831,17.306,9.46114.08912A8.26261,8.26261,0,0,0,.003,8.48294l.92817,35.0736a8.26261,8.26261,0,0,0,7.68,8.02368l59.30757,4.17112a6.04013,6.04013,0,0,1,2.94655,1.01284l20.76176,13.96a.95327.95327,0,0,0,1.48436-.83055l-.45317-10.93434a1.31759,1.31759,0,0,1,1.40889-1.3689l32.89484,2.3135a6.72912,6.72912,0,0,0,7.19235-7.05784l-1.50179-29.22734A6.72911,6.72911,0,0,0,126.90831,17.306Z" style="fill:url(#radial-gradient--desktop)"></path>
+          </svg>
