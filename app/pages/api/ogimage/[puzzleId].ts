@@ -173,7 +173,7 @@ async function getPng(puzzle: DBPuzzleT): Promise<PNGStream> {
   } else {
     ctx.beginPath();
     ctx.arc(600, 315, 100, 0, 2 * Math.PI);
-    ctx.fillStyle = '#1e00e0';
+    ctx.fillStyle = '#ffffff';
     ctx.fill();
 
     img = await loadImage('./public/logo.svg');
