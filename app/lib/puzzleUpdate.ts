@@ -143,11 +143,11 @@ function autoTag(p: DBPuzzleT) {
 
   //EEEE is a format code for weekdays, it means format the full name not just the first 3 letters
   //these question marks mean if privateUntil is null then use todays date for the auto tag
-  const text = format(p.pvu?.toDate() ?? Date.now(), 'EEEE', {
-    locale: es,
-  });
+  // const text = format(p.pvu?.toDate() ?? Date.now(), 'EEEE', {
+  //   locale: es,
+  // });
 
-  auto.push(text.toLowerCase());
+  // auto.push(text.toLowerCase());
 
   return auto;
 }

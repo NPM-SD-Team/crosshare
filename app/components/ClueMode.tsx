@@ -181,6 +181,11 @@ const ClueRow = (props: {
   );
 };
 
+function addUserTag(tag: string, state: BuilderState) {
+  if (state.userTags.includes(tag)) return;
+  state.userTags.push(tag);
+}
+
 function autoTag(state: BuilderState, locale: string | undefined): string[] {
   const auto = [
     sizeTag(state.grid.width * state.grid.height - state.grid.hidden.size),
@@ -197,8 +202,20 @@ function autoTag(state: BuilderState, locale: string | undefined): string[] {
     locale: dateFnsLocale,
   });
 
-  if (!state.userTags.includes('event')) {
-    auto.push(text.toLowerCase());
+  if (!state.isEvent) {
+    const index = state.userTags.indexOf('event');
+    if (index !== -1) {
+      state.userTags.splice(index, 1, text.toLowerCase());
+    } else {
+      addUserTag(text.toLowerCase(), state);
+    }
+  } else {
+    const index = state.userTags.indexOf(text.toLowerCase());
+    if (index !== -1) {
+      state.userTags.splice(index, 1, 'event');
+    } else {
+      addUserTag('event', state);
+    }
   }
 
   return auto;
@@ -793,17 +810,8 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
               <input
                 className="marginRight1em"
                 type="checkbox"
-                checked={state.userTags.includes('event')}
+                checked={state.isEvent}
                 onChange={(e) => {
-                  if (!state.userTags.includes('event')) {
-                    state.userTags.push('event');
-                  } else {
-                    //remove if already there
-                    const index = state.userTags.indexOf('event');
-                    if (index > -1) {
-                      state.userTags.splice(index, 1);
-                    }
-                  }
                   const spa: SetEventAction = {
                     type: 'SETEVENT',
                     value: e.target.checked,

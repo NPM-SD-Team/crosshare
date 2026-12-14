@@ -324,12 +324,14 @@ const PuzzleEditor = ({
   const [editingTags, setEditingTags] = useState(false);
   const [editingAuthorTags, setEditingAuthorTags] = useState(false);
 
-  function autoTag(publishTime: number, locale: string | undefined): string[] {
-    const auto = []; /**[sizeTag(puzzle.size.rows * puzzle.size.cols)];
-    if (state.contestAnswers?.length) {
-      auto.push('meta');
-    }*/
+  const [isEvent, setIsEvent] = useState(false);
 
+  function addUserTag(tag: string) {
+    if (puzzle.userTags?.includes(tag)) return;
+    puzzle.userTags?.push(tag);
+  }
+
+  function autoTag(publishTime: number, locale: string | undefined) {
     const localeMap: Record<string, Locale> = { es, it, pseudo: es };
     const dateFnsLocale = locale ? localeMap[locale] : undefined;
     //EEEE is a format code for weekdays, it means format the full name not just the first 3 letters
@@ -338,8 +340,21 @@ const PuzzleEditor = ({
       locale: dateFnsLocale,
     });
 
-    auto.push(text.toLowerCase());
-    return auto;
+    if (isEvent) {
+      const index = puzzle.userTags?.indexOf('event');
+      if (index !== -1 && index !== undefined) {
+        puzzle.userTags?.splice(index, 1, text.toLowerCase());
+      } else {
+        addUserTag(text.toLowerCase());
+      }
+    } else {
+      const index = puzzle.userTags?.indexOf(text.toLowerCase());
+      if (index !== -1 && index !== undefined) {
+        puzzle.userTags?.splice(index, 1, 'event');
+      } else {
+        addUserTag('event');
+      }
+    }
   }
 
   if (addingAlternate) {
@@ -451,13 +466,13 @@ const PuzzleEditor = ({
                 puzzle.isPrivateUntil > Date.now())
             }
             onClick={logAsyncErrors(async () => {
-              puzzle.autoTags = autoTag(publishedDate, locale);
+              autoTag(publishedDate, locale);
               puzzle.forcedTags = puzzle.autoTags;
-              console.log('tags' + puzzle.autoTags);
+
               await updateDoc(getDocRef('c', puzzle.id), {
                 p: Timestamp.fromMillis(publishedDate),
                 pvu: Timestamp.fromMillis(publishedDate),
-                tg_f: autoTag(publishedDate, locale),
+                tg_u: puzzle.userTags,
               }).then(() => {
                 showSnackbar(
                   'Date updated - it may take up to an hour for updates to be visible on the site.'
@@ -686,6 +701,27 @@ const PuzzleEditor = ({
               Private
             </label>
           </p>
+          <div>
+            <label>
+              <input
+                className="marginRight1em"
+                type="checkbox"
+                checked={isEvent}
+                onChange={logAsyncErrors(async (e) => {
+                  setIsEvent(e.target.checked);
+
+                  autoTag(publishedDate, locale);
+
+                  await updateDoc(getDocRef('c', puzzle.id), {
+                    tg_u: puzzle.userTags,
+                  }).then(() => {
+                    showSnackbar('Tag updated');
+                  });
+                })}
+              />{' '}
+              This puzzle is an event
+            </label>
+          </div>
           {/**removed the requirement to have the date  */}
           {puzzle.isPrivate === true ||
           puzzle.isPrivateUntil /**&& puzzle.isPrivateUntil > Date.now()*/ ? (
@@ -736,14 +772,14 @@ const PuzzleEditor = ({
             className="marginRight1em"
             text="Update Privacy Settings"
             onClick={logAsyncErrors(async () => {
-              puzzle.autoTags = autoTag(publishedDate, locale);
+              // puzzle.autoTags = autoTag(publishedDate, locale);
               puzzle.forcedTags = puzzle.autoTags;
               await updateDoc(getDocRef('c', puzzle.id), {
                 pv:
                   typeof isPrivate === 'number'
                     ? Timestamp.fromMillis(isPrivate)
                     : isPrivate,
-                tg_f: autoTag(publishedDate, locale),
+                tg_u: puzzle.userTags,
                 // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
                 pvu: isPrivate
                   ? deleteField()
