@@ -48,6 +48,7 @@ interface SquareAndColsProps {
   left: ReactNode;
   right: ReactNode;
   header?: ReactNode;
+  footer?: ReactNode;
   leftIsActive: boolean;
   dispatch: Dispatch<KeypressAction | PasteAction>;
 }
@@ -97,6 +98,7 @@ export const SquareAndCols = (props: SquareAndColsProps) => {
           </div>
         </div>
         <TinyNavButton dispatch={props.dispatch} />
+        {props.footer}
       </div>
     </div>
   );

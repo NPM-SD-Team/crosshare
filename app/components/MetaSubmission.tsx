@@ -21,6 +21,7 @@ import { GoogleLinkButton, GoogleSignInButton } from './GoogleButtons.js';
 import { LengthLimitedInput, LengthView } from './Inputs.js';
 import { RevealOverlay } from './RevealOverlay.js';
 import { useSnackbar } from './Snackbar.js';
+import { AudienceTitle } from '../lib/brandingInfo.js';
 
 const MetaSubmissionForm = (props: {
   user: User;
@@ -45,7 +46,7 @@ const MetaSubmissionForm = (props: {
     props.dispatch({
       type: 'CONTESTSUBMIT',
       submission: submission,
-      displayName: displayName || 'Anonymous Crossharer',
+      displayName: displayName || 'Anonymous ' + AudienceTitle,
       ...(props.hasPrize &&
         enteringForPrize &&
         props.user.email && { email: props.user.email }),
@@ -145,7 +146,7 @@ const MetaSubmissionForm = (props: {
           onClick={() => {
             props.dispatch({
               type: 'CONTESTREVEAL',
-              displayName: displayName || 'Anonymous Crossharer',
+              displayName: displayName || 'Anonymous ' + AudienceTitle,
             });
           }}
           disabled={disabled}
@@ -265,7 +266,7 @@ export const MetaSubmission = (props: {
       )}
       {showingRevealOverlay ? (
         <RevealOverlay
-          displayName={displayName || 'Anonymous Crossharer'}
+          displayName={displayName || 'Anonymous ' + AudienceTitle}
           puzzleId={props.puzzleId}
           close={() => {
             setShowingRevealOverlay(false);

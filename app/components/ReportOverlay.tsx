@@ -14,6 +14,7 @@ import { Markdown } from './Markdown.js';
 import { Overlay } from './Overlay.js';
 import styles from './ReportOverlay.module.css';
 import { useSnackbar } from './Snackbar.js';
+import { CompanyName } from '../lib/brandingInfo.js';
 
 export const CommentReportV = t.intersection([
   t.type({
@@ -88,10 +89,10 @@ export const ReportOverlay = (props: {
     <Overlay closeCallback={props.closeOverlay}>
       <h2>Report Comment for Moderation</h2>
       <p>
-        Crosshare&apos;s goal is to be a respectful and inclusive place for
+        {CompanyName}&apos;s goal is to be a respectful and inclusive place for
         people to share, solve, and discuss puzzles. You can help to keep it
-        that way by reporting any comments that you feel break Crosshare&apos;s
-        only rule: &ldquo;please be nice&rdquo;.
+        that way by reporting any comments that you feel break {CompanyName}
+        &apos;s only rule: &ldquo;please be nice&rdquo;.
       </p>
       {!authContext.user || authContext.user.isAnonymous ? (
         <>

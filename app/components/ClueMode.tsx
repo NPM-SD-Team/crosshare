@@ -18,6 +18,7 @@ import {
 } from '../lib/types.js';
 import { allSolutions, isMetaSolution } from '../lib/utils.js';
 import { addClues } from '../lib/viewableGrid.js';
+import { CompanyName } from '../lib/brandingInfo.js';
 import {
   AddAlternateAction,
   BuilderEntry,
@@ -474,7 +475,7 @@ export const ClueMode = ({ state, ...props }: ClueModeProps) => {
             </div>
           )}
           <h3>Author Tag</h3>
-          <p>The author from Nebraska Public Media</p>
+          <p>The author from {CompanyName}</p>
           {editingAuthorTags ? (
             <div className="marginBottom1-5em">
               <TagAuthorEditor

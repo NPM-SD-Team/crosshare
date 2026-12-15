@@ -11,6 +11,7 @@ import { ErrorPage } from '../../../components/ErrorPage.js';
 import { useSnackbar } from '../../../components/Snackbar.js';
 import { DefaultTopBar } from '../../../components/TopBar.js';
 import { ArticleT, ArticleV } from '../../../lib/article.js';
+import { CompanyName } from '../../../lib/brandingInfo.js';
 import {
   getDocRef,
   getValidatedCollection,
@@ -99,13 +100,13 @@ const ArticleEditor = ({
   return (
     <>
       <Head>
-        <title>{`Editing | ${article.t} | Crosshare`}</title>
+        <title>{`Editing | ${article.t} | ${CompanyName}`}</title>
       </Head>
       <DefaultTopBar />
       <div className="margin1em">
         <p>
           Note: changes may take up to an hour to appear on the site - we cache
-          pages to keep Crosshare fast!
+          pages to keep {CompanyName} fast!
         </p>
         <h3>Title</h3>
         <EditableText

@@ -15,6 +15,7 @@ import { paginatedPuzzles } from '../../lib/paginatedPuzzles.js';
 import { isUserPatron } from '../../lib/patron.js';
 import { userIdToPage } from '../../lib/serverOnly.js';
 import { withTranslation } from '../../lib/translation.js';
+import { RegularSiteLink, CompanyName } from '../../lib/brandingInfo.js';
 import styles from './featuredPage.module.scss';
 
 interface FeaturedPageProps {
@@ -71,7 +72,7 @@ export default function FeaturedPageHandler(props: PageProps) {
   const loc = locale || 'en';
 
   const currentPageNumber = props.currentPage;
-  const title = t`Featured Puzzles | Page ${currentPageNumber} | Crosshare`;
+  const title = t`Featured Puzzles | Page ${currentPageNumber} | ${CompanyName}`;
   const description = t`Featured puzzles are puzzles selected by Crosshare that we found to be particularly fun and well constructed. Enjoy!`;
 
   return (
@@ -92,7 +93,7 @@ export default function FeaturedPageHandler(props: PageProps) {
         {props.prevPage === 0 ? (
           <link
             rel="prev"
-            href={`https://crosshare.org${loc == 'en' ? '' : '/' + loc}/`}
+            href={`${RegularSiteLink}${loc == 'en' ? '' : '/' + loc}/`}
           />
         ) : (
           ''
@@ -100,7 +101,7 @@ export default function FeaturedPageHandler(props: PageProps) {
         {props.prevPage ? (
           <link
             rel="prev"
-            href={`https://crosshare.org${
+            href={`${RegularSiteLink}${
               loc == 'en' ? '' : '/' + loc
             }/featured/${props.prevPage}`}
           />
@@ -110,7 +111,7 @@ export default function FeaturedPageHandler(props: PageProps) {
         {props.nextPage !== null ? (
           <link
             rel="next"
-            href={`https://crosshare.org${
+            href={`${RegularSiteLink}${
               loc == 'en' ? '' : '/' + loc
             }/featured/${props.nextPage}`}
           />
@@ -121,7 +122,7 @@ export default function FeaturedPageHandler(props: PageProps) {
       <DefaultTopBar />
       <div className={styles.page}>
         <h1 className={styles.head}>
-          <Trans>Crosshare Featured Puzzles</Trans>
+          <Trans>{CompanyName} Featured Puzzles</Trans>
         </h1>
         <p>{description}</p>
         {props.puzzles.map((p, i) => (

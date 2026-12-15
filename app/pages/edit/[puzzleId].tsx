@@ -340,7 +340,7 @@ const PuzzleEditor = ({
       locale: dateFnsLocale,
     });
 
-    if (isEvent) {
+    if (!isEvent) {
       const index = puzzle.userTags?.indexOf('event');
       if (index !== -1 && index !== undefined) {
         puzzle.userTags?.splice(index, 1, text.toLowerCase());
@@ -709,14 +709,6 @@ const PuzzleEditor = ({
                 checked={isEvent}
                 onChange={logAsyncErrors(async (e) => {
                   setIsEvent(e.target.checked);
-
-                  autoTag(publishedDate, locale);
-
-                  await updateDoc(getDocRef('c', puzzle.id), {
-                    tg_u: puzzle.userTags,
-                  }).then(() => {
-                    showSnackbar('Tag updated');
-                  });
                 })}
               />{' '}
               This puzzle is an event
@@ -773,6 +765,7 @@ const PuzzleEditor = ({
             text="Update Privacy Settings"
             onClick={logAsyncErrors(async () => {
               // puzzle.autoTags = autoTag(publishedDate, locale);
+              autoTag(publishedDate, locale);
               puzzle.forcedTags = puzzle.autoTags;
               await updateDoc(getDocRef('c', puzzle.id), {
                 pv:

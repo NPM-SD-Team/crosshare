@@ -287,6 +287,15 @@ msgstr "Crucigramas más nuevos"
 msgid "Today's Puzzle"
 msgstr "Crucigrama de hoy"
 
+#: pages/index.tsx
+msgid "Create an account or login to see more"
+msgstr "Crea una cuenta o inicia sesión para ver más"
+
+
+#: pages/index.tsx
+msgid "Recent Puzzles"
+msgstr "Crucigramas nuevos"
+
 #. -------------------------------ACCOUNT PAGE
 #: pages/account.tsx
 msgid "Account"
@@ -584,8 +593,8 @@ msgid "to save your puzzle progress/stats"
 msgstr "para guardar tu progreso/estadísticas de crucigramas"
 
 #: pages/index.tsx
-msgid "Today's daily mini crossword"
-msgstr "Mini crucigrama diario de hoy "
+msgid "Today's Puzzle"
+msgstr "Crucigrama de hoy"
 
 #: components/Puzzle.tsx
 msgid "Toggle Keyboard"

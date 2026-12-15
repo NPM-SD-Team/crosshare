@@ -29,6 +29,7 @@ import { ReactionButton } from './ReactionButton.js';
 import { SharingButtons } from './SharingButtons.js';
 import { PastDistanceToNow } from './TimeDisplay.js';
 import DefaultNavigation from './Puzzle.js';
+import { CompanyName } from '../lib/brandingInfo.js';
 const PrevDailyMiniLink = ({ nextPuzzle }: { nextPuzzle?: NextPuzzleLink }) => {
   if (!nextPuzzle) {
     return <></>;
@@ -278,7 +279,7 @@ export const PuzzleOverlay = (props: SuccessOverlayProps | BeginPauseProps) => {
                           new Date(props.puzzle.isPrivateUntil)
                         )} from now. Until then, it `
                       : '. It '}
-                    won&apos;t appear on your Crosshare blog, isn&apos;t
+                    won&apos;t appear on your {CompanyName} blog, isn&apos;t
                     eligible to be featured on the homepage, and notifications
                     won&apos;t get sent to any of your followers. It is still
                     viewable by anybody you send the link to or if you embed it

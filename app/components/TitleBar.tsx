@@ -3,6 +3,7 @@
 
 import Link from 'next/link';
 import { withBasePath } from '../lib/basePath.js';
+import { ParentSiteLink, TitleBarLogo } from '../lib/brandingInfo.js';
 import styles from './TitleBar.module.scss';
 
 interface TitleBarProps {
@@ -23,12 +24,12 @@ export default function TitleBar({
       <header className={styles.header}>
         <div className={styles.brand}>
           <Link
-            href="https://nebraskapublicmedia.org/"
+            href={ParentSiteLink}
             aria-label="Go to the NPM home page"
             className={styles.logoLink}
           >
             <img
-              src={withBasePath('/Logo.png')}
+              src={withBasePath(TitleBarLogo)}
               alt=""
               width={36}
               height={36}

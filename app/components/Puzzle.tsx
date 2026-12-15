@@ -63,6 +63,13 @@ import { PuzzlePageResultProps } from '../lib/serverOnly.js';
 import { SMALL_AND_UP_RULES } from '../lib/style.js';
 import { Timestamp } from '../lib/timestamp.js';
 import {
+  DefaultTopBarLogo,
+  GamesLink,
+  CompanyName,
+  ParentSiteLink,
+  RegularSiteLink,
+} from '../lib/brandingInfo.js';
+import {
   BLOCK,
   CheatUnit,
   Direction,
@@ -186,14 +193,14 @@ export default function DefaultNavigation() {
           text="All Crosswords"
         />
         <TopBarDropDownLinkA
-          href={`https://nebraskapublicmedia.org/en/nebraska-public-media-labs/`}
+          href={GamesLink}
           icon={<FaGamepad />}
           text="Games"
         />
         <TopBarDropDownLinkImage
-          src={'/Logo.png'}
-          href={`https://nebraskapublicmedia.org/`}
-          text="Nebraska Public Media Home"
+          src={DefaultTopBarLogo}
+          href={ParentSiteLink}
+          text={`${CompanyName} Home`}
         />
       </div>
     </>
@@ -1435,7 +1442,7 @@ export const Puzzle = ({
         <DownsOnlyContext.Provider value={state.downsOnly && !state.success}>
           <FullscreenCSS />
           <Head>
-            <title>{`${puzzle.title} | Nebraska Public Media`}</title>
+            <title>{`${puzzle.title} | ${CompanyName}`}</title>
             <I18nTags
               locale={locale}
               canonicalPath={`/puzzles/${puzzle.id}/${slugify(puzzle.title)}`}
@@ -1449,10 +1456,8 @@ export const Puzzle = ({
             <meta
               key="og:image"
               property="og:image"
-              content={
-                'https://labs.nebraskapublicmedia.org/crosswords/api/ogimage/' +
-                puzzle.id
-              }
+              content={`${RegularSiteLink}/api/ogimage/
+                ${puzzle.id}`}
             />
             <meta
               key="og:image:width"

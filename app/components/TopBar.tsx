@@ -33,6 +33,7 @@ import { EmbedContext } from './EmbedContext.js';
 import { Link } from './Link.js';
 import { Overlay } from './Overlay.js';
 import styles from './TopBar.module.scss';
+import { CompanyName } from '../lib/brandingInfo.js';
 
 interface TopBarDropdownProps {
   onClose?: () => void;
@@ -436,8 +437,8 @@ const NotificationLink = ({
           className={styles.notificationLinkInner}
           href={`/puzzles/${n.p}/${slugify(n.pn)}`}
         >
-          <FaRegGrinStars className="marginRight0-5em" /> Crosshare is featuring
-          your puzzle <u>{n.pn}</u>
+          <FaRegGrinStars className="marginRight0-5em" /> {CompanyName} is
+          featuring your puzzle <u>{n.pn}</u>
           {n.as ? ` as ${n.as}` : ' on the homepage'}!
         </Link>
       );

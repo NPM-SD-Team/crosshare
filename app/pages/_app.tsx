@@ -20,6 +20,11 @@ import {
   colorThemeString,
 } from '../lib/style.js';
 import { useAuth } from '../lib/useAuth.js';
+import {
+  CompanyName,
+  DefaultTopBarLogo,
+  RegularSiteLink,
+} from '../lib/brandingInfo.js';
 
 const lightTheme = colorThemeString({
   primary: PRIMARY,
@@ -156,23 +161,21 @@ export default function CrosshareApp({
   return (
     <>
       <Head>
-        <title>
-          {`Nebraska Public Media Crosswords - Free daily crosswords`}
-        </title>
+        <title>{`${CompanyName} Crosswords - Free daily crosswords`}</title>
         <meta
           key="og:title"
           property="og:title"
-          content="Nebraska Public Media Crosswords"
+          content={`${CompanyName} Crosswords`}
         />
         <meta
           key="description"
           name="description"
-          content="Nebraska Public Media Posts daily crosswords for free. Play now!"
+          content={`${CompanyName} Posts daily crosswords for free. Play now!`}
         />
         <meta
           key="og:description"
           property="og:description"
-          content="Nebraska Public Media Posts daily crosswords for free. Play now!"
+          content={`${CompanyName} Posts daily crosswords for free. Play now!`}
         />
         <meta
           name="viewport"
@@ -184,7 +187,7 @@ export default function CrosshareApp({
         <meta
           key="og:image"
           property="og:image"
-          content="https://labs.nebraskapublicmedia.org/crosswords/Logo.png"
+          content={`${RegularSiteLink}${DefaultTopBarLogo}`}
         />
         <meta property="og:image:type" content="image/png" />
         <meta key="og:image:width" property="og:image:width" content="1334" />

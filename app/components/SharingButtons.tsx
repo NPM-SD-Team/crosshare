@@ -8,6 +8,7 @@ import {
 } from 'react-icons/fa';
 import styles from './SharingButtons.module.css';
 import { useSnackbar } from './Snackbar.js';
+import { RegularSiteLink } from '../lib/brandingInfo';
 
 enum Network {
   Facebook,
@@ -43,7 +44,7 @@ function colors(network: Network): string {
 }
 
 function url(network: Network, path: string, text: string): string {
-  const urlToShare = encodeURIComponent('https://crosshare.org' + path);
+  const urlToShare = encodeURIComponent({ RegularSiteLink } + path);
   const textToShare = encodeURIComponent(text);
   switch (network) {
     case Network.Facebook:
@@ -101,7 +102,7 @@ function SharingButton({ network, path, text }: SharingButtonProps) {
         // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions, @typescript-eslint/no-unnecessary-condition
         if (navigator.clipboard) {
           navigator.clipboard
-            .writeText(`${text} https://crosshare.org${path}`)
+            .writeText(`${text} ${RegularSiteLink}${path}`)
             .then(
               function () {
                 showSnackbar('Copied to clipboard');

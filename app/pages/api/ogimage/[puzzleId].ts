@@ -2,6 +2,7 @@ import { Image, PNGStream, createCanvas, loadImage } from 'canvas';
 import { getStorage } from 'firebase-admin/storage';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { DBPuzzleT, DBPuzzleV } from '../../../lib/dbtypes.js';
+import { EmbedLogo, LogoBackground } from '../../../lib/brandingInfo.js';
 import {
   getAdminApp,
   getCollection,
@@ -173,10 +174,10 @@ async function getPng(puzzle: DBPuzzleT): Promise<PNGStream> {
   } else {
     ctx.beginPath();
     ctx.arc(600, 315, 100, 0, 2 * Math.PI);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = LogoBackground;
     ctx.fill();
 
-    img = await loadImage('./public/logo.svg');
+    img = await loadImage(EmbedLogo);
     ctx.drawImage(img, 535, 250, 130, 130);
   }
   return canvas.createPNGStream();

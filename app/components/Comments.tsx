@@ -21,6 +21,7 @@ import {
   CommentForModerationWithIdV,
 } from '../lib/dbtypes.js';
 import { getCollection, getDocRef } from '../lib/firebaseWrapper.js';
+import { AudienceTitle } from '../lib/brandingInfo.js';
 import { arrayFromLocalStorage } from '../lib/storage.js';
 import { Timestamp } from '../lib/timestamp.js';
 import { Comment, Direction, PartialBy } from '../lib/types.js';
@@ -454,7 +455,7 @@ const CommentForm = ({
     const comment: CommentForModerationT = {
       c: textToSubmit,
       a: props.user.uid,
-      n: displayName || 'Anonymous Crossharer',
+      n: displayName || 'Anonymous ' + AudienceTitle,
       t: props.solveTime,
       ch: props.didCheat,
       do: props.downsOnly,

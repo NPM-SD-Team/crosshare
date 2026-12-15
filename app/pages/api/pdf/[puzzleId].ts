@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { join } from 'node:path';
 import { getPuzzle } from '../../../lib/serverOnly.js';
+import { PDFLogo } from '../../../lib/brandingInfo.js';
 import {
   Direction,
   PuzzleT,
@@ -327,7 +328,7 @@ async function layoutPDFInfo(doc: jsPDF, puzzle: PuzzleT) {
   const pageW = doc.internal.pageSize.getWidth();
   const contentW = pageW - margin * 2;
   const ACCENT: [number, number, number] = [22, 26, 100];
-  const LOGO = await pathToBase64('NPM_Logo.png');
+  const LOGO = await pathToBase64(PDFLogo);
   doc.addImage(LOGO, 'PNG', margin, margin, logoSize, logoSize);
   doc.setFont('helvetica');
   doc.setFontSize(18);

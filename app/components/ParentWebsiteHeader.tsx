@@ -1,10 +1,11 @@
 import styles from './ParentWebsiteHeader.module.scss';
+import { ParentSiteLink, CompanyName } from '../lib/brandingInfo';
 
 export default function ParentWebsiteHeader() {
   return (
     <div className={styles.siteHeaderPrimaryContainer}>
       <div className={styles.siteHeaderPrimaryLeft}>
-        <a href="https://nebraskapublicmedia.org">
+        <a href={ParentSiteLink}>
           <svg
             className={styles.headerLogo}
             xmlns="http://www.w3.org/2000/svg"
@@ -12,7 +13,7 @@ export default function ParentWebsiteHeader() {
             viewBox="0 0 963.84299 143.34256"
             aria-labelledby="headerlogotitle"
           >
-            <title id="headerlogotitle">Nebraska Public Media</title>
+            <title id="headerlogotitle">{CompanyName}</title>
             <defs>
               <radialGradient
                 id="radial-gradient--desktop"

@@ -3,12 +3,13 @@ import { ReactNode } from 'react';
 import { Logo } from '../components/Icons.js';
 import { Link } from '../components/Link.js';
 import styles from './ErrorPage.module.css';
+import { CompanyName } from '../lib/brandingInfo.js';
 
 export const ErrorPage = (props: { title: string; children?: ReactNode }) => {
   return (
     <>
       <Head>
-        <title>{`${props.title} | Crosshare`}</title>
+        <title>{`${props.title} | ${CompanyName}`}</title>
       </Head>
       <div className={styles.page}>
         <Link href="/">

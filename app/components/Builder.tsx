@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { List, type RowComponentProps, useListRef } from 'react-window';
 import * as WordDB from '../lib/WordDB.js';
+import { CompanyName } from '../lib/brandingInfo.js';
 import {
   addAutofillFieldsToEntry,
   numMatchesForEntry,
@@ -668,7 +669,7 @@ const PuzDownloadOverlay = (props: {
     h: props.state.grid.height,
     g: props.state.grid.cells,
     n: props.state.authorName,
-    t: props.state.title || 'Crosshare puzzle',
+    t: props.state.title || CompanyName + ' puzzle',
     sty: Object.fromEntries(
       Array.from(props.state.grid.cellStyles.entries()).map(([k, v]) => [
         k,

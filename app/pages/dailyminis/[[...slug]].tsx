@@ -14,6 +14,7 @@ import { DefaultTopBar } from '../../components/TopBar.js';
 import { ConstructorPageBarebones } from '../../lib/constructorPage.js';
 import { isUserPatron } from '../../lib/patron.js';
 import { getMiniForDate, userIdToPage } from '../../lib/serverOnly.js';
+import { CompanyName, RegularSiteLink } from '../../lib/brandingInfo.js';
 import { withTranslation } from '../../lib/translation.js';
 import { puzzleFromDB } from '../../lib/types.js';
 import { notEmpty } from '../../lib/utils.js';
@@ -135,12 +136,12 @@ export default function DailyMiniPage(props: PageProps) {
   const loc = locale || 'en';
 
   const description = t({
-    message: `Crosshare features a free daily mini crossword every day of the week.
+    message: `${CompanyName} features a free daily mini crossword every day of the week.
   These puzzles are a great way to give your brain a bite-sized challenge, and to
   learn how crosswords work before taking on larger puzzles.
 
   Mini puzzles are most often 5x5, but can be other sizes as well - sometimes
-  the weekend minis are a bit larger. Any small sized puzzle you publish publicly to Crosshare
+  the weekend minis are a bit larger. Any small sized puzzle you publish publicly to ${CompanyName}
   will be eligible for selection as a daily mini!`,
   });
 
@@ -155,7 +156,7 @@ export default function DailyMiniPage(props: PageProps) {
   return (
     <>
       <Head>
-        <title>{`${title} | Crosshare crosswords`}</title>
+        <title>{`${title} | ${CompanyName} crosswords`}</title>
         <meta key="og:title" property="og:title" content={title} />
         <meta key="description" name="description" content={description} />
         <meta
@@ -170,7 +171,7 @@ export default function DailyMiniPage(props: PageProps) {
         {props.olderLink ? (
           <link
             rel="prev"
-            href={`https://crosshare.org${
+            href={`${RegularSiteLink}${
               loc == 'en' ? '' : '/' + loc
             }/dailyminis/${props.olderLink}`}
           />

@@ -15,6 +15,7 @@ import styles from './PuzzleHeading.module.css';
 import { AuthorLink } from './PuzzleLink.js';
 import { TagList } from './TagList.js';
 import { ToolTipText } from './ToolTipText.js';
+import { CompanyName } from '../lib/brandingInfo.js';
 
 export const PuzzleHeading = (props: {
   rating: GlickoScoreT | null;
@@ -83,7 +84,7 @@ export const PuzzleHeading = (props: {
             {props.dailyMiniDate ? (
               <>
                 {' · '}
-                Crosshare&apos;s Daily Mini for {props.dailyMiniDate}
+                {CompanyName}&apos;s Daily Mini for {props.dailyMiniDate}
               </>
             ) : (
               ''

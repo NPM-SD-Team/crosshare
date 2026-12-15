@@ -10,6 +10,7 @@ import { DisplayNameForm, useDisplayName } from './DisplayNameForm.js';
 import { Emoji } from './Emoji.js';
 import { Overlay } from './Overlay.js';
 import { PublishWarningsList } from './PublishWarningsList.js';
+import { AudienceTitle } from '../lib/brandingInfo.js';
 
 export function PublishOverlay(props: {
   id: string;
@@ -37,7 +38,7 @@ export function PublishOverlay(props: {
       hourAgo.setHours(hourAgo.getHours() - 1);
       const toPublish = {
         ...props.toPublish,
-        n: displayName || 'Anonymous Crossharer',
+        n: displayName || 'Anonymous ' + AudienceTitle,
         p: serverTimestamp(),
       };
 

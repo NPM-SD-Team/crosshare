@@ -42,6 +42,7 @@ import styles from './PuzzleStats.module.scss';
 import { useSnackbar } from './Snackbar.js';
 import { ColumnSpec, Table } from './Table.js';
 import { DefaultTopBar, TopBarLink } from './TopBar.js';
+import { CompanyName, RegularSiteLink } from '../lib/brandingInfo.js';
 
 export enum StatsMode {
   AverageTime,
@@ -395,7 +396,7 @@ export const StatsPage = ({
   return (
     <>
       <Head>
-        <title>{`Stats | ${puzzle.title} | Crosshare`}</title>
+        <title>{`Stats | ${puzzle.title} | ${CompanyName}`}</title>
       </Head>
       <div className={styles.page}>
         <div className="flexNone">
@@ -422,7 +423,7 @@ export const StatsPage = ({
                       who has the URL will be able to view this page.
                     </p>
                     <CopyableInput
-                      text={`https://crosshare.org/sharedstats/${puzzle.id}/${stats.sct}`}
+                      text={`${RegularSiteLink}/sharedstats/${puzzle.id}/${stats.sct}`}
                     />
                   </>
                 </Overlay>

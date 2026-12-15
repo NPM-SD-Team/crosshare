@@ -1,3 +1,5 @@
+import { RegularSiteLink } from '../lib/brandingInfo';
+
 export const I18nTags = (props: {
   locale: string;
   canonicalPath: string;
@@ -7,27 +9,27 @@ export const I18nTags = (props: {
     <>
       <link
         rel="canonical"
-        href={`https://crosshare.org${localePart}${props.canonicalPath}`}
+        href={`${RegularSiteLink}${localePart}${props.canonicalPath}`}
       />
       <link
         rel="alternate"
         hrefLang="en"
-        href={`https://crosshare.org${props.canonicalPath}`}
+        href={`${RegularSiteLink}${props.canonicalPath}`}
       />
       <link
         rel="alternate"
         hrefLang="es"
-        href={`https://crosshare.org/es${props.canonicalPath}`}
+        href={`${RegularSiteLink}/es${props.canonicalPath}`}
       />
       <link
         rel="alternate"
         hrefLang="it"
-        href={`https://crosshare.org/it${props.canonicalPath}`}
+        href={`${RegularSiteLink}/it${props.canonicalPath}`}
       />
       <link
         rel="alternate"
         hrefLang="x-default"
-        href={`https://crosshare.org${props.canonicalPath}`}
+        href={`${RegularSiteLink}${props.canonicalPath}`}
       />
     </>
   );
