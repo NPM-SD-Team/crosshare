@@ -6,6 +6,7 @@ import { AuthContext, AuthContextValue } from './AuthContext.js';
 import { ErrorPage } from './ErrorPage.js';
 import { GoogleLinkButton, GoogleSignInButton } from './GoogleButtons.js';
 import { TopBar } from './TopBar.js';
+import { EmailLinkForm, EmailSignInForm } from './EmailForm.js';
 
 export interface AuthProps {
   isAdmin: boolean;
@@ -33,10 +34,20 @@ export function renderLoginButtonIfNeeded({
     return <div>Error loading user: {error}</div>;
   }
   if (!user) {
-    return <GoogleSignInButton />;
+    return (
+      <>
+        <GoogleSignInButton />
+        <EmailSignInForm />
+      </>
+    );
   }
   if (user.isAnonymous) {
-    return <GoogleLinkButton user={user} />;
+    return (
+      <>
+        <GoogleLinkButton user={user} />
+        <EmailLinkForm user={user} />
+      </>
+    );
   }
   return null;
 }
@@ -58,11 +69,12 @@ function renderLoginIfNeeded({
         <TopBar />
         <div className="margin1em">
           <p>
-            Please sign-in with your Google account to continue. We use your
+            Please sign in with Google or an email link to continue. We use your
             account to keep track of the puzzles you&apos;ve played and your
             solve streaks.
           </p>
           <GoogleSignInButton />
+          <EmailSignInForm />
         </div>
       </>
     );
@@ -73,11 +85,12 @@ function renderLoginIfNeeded({
         <TopBar />
         <div className="margin1em">
           <p>
-            Please sign-in with your Google account to continue. We use your
-            account to keep track of the puzzles you&apos;ve played and your
-            solve streaks.
+            Please sign in with Google or link an email address to continue. We
+            use your account to keep track of the puzzles you&apos;ve played and
+            your solve streaks.
           </p>
           <GoogleLinkButton user={user} />
+          <EmailLinkForm user={user} />
         </div>
       </>
     );
