@@ -1,6 +1,7 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { CSSProperties, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IoMdCloseCircleOutline } from 'react-icons/io';
+import { clsx } from '../lib/utils.js';
 import { EmbedContext } from './EmbedContext.js';
 import { CoverPic } from './Images.js';
 import styles from './Overlay.module.scss';
@@ -12,6 +13,9 @@ export const Overlay = (props: {
   closeCallback?: () => void;
   children: React.ReactNode;
   innerPadding?: string;
+  /** Global class for restyling this overlay (e.g. np_menu in lib/NPM_style.scss) */
+  className?: string;
+  style?: CSSProperties;
 }) => {
   const ref = useRef<HTMLElement | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -35,14 +39,15 @@ export const Overlay = (props: {
       data-hidden={props.hidden}
       data-cover={Boolean(props.coverImage)}
       onClick={props.onClick ?? (() => undefined)}
-      className={styles.overlay}
+      className={clsx(styles.overlay, props.className)}
+      style={props.style}
     >
-      <div className={styles.inner}>
+      <div className={clsx('np_overlay__inner', styles.inner)}>
         {props.coverImage ? <CoverPic coverPicture={props.coverImage} /> : ''}
         <div style={{ padding: props.innerPadding ?? '3em 1.5em' }}>
           {props.closeCallback ? (
             <button
-              className={styles.closeButton}
+              className={clsx('np_overlay__close', styles.closeButton)}
               onClick={props.closeCallback}
             >
               <IoMdCloseCircleOutline

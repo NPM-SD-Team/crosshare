@@ -18,7 +18,7 @@ import {
 import { DailyPuzzle } from '../components/DailyPuzzle.js';
 import { DefaultTopBar } from '../components/TopBar.js';
 import ParentWebsiteHeader from '../components/ParentWebsiteHeader.js';
-// import { PuzzleCalendar } from '../components/PuzzleCalendar.js';
+import { PuzzleCalendar } from '../components/PuzzleCalendar.js';
 import { UnfinishedPuzzleList } from '../components/UnfinishedPuzzleList.js';
 import { ArticleT, validate } from '../lib/article.js';
 import { ConstructorPageBarebones } from '../lib/constructorPage.js';
@@ -269,9 +269,8 @@ export default function HomePage({
               ) : (
                 ''
               )}
-              {/* Calendar hidden for now; uncomment this and the import above to bring it back.
-                  Display only: shows sample data until `days` is passed in */}
-              {/* <PuzzleCalendar /> */}
+              {/* Display only: shows sample data until `days` is passed in */}
+              <PuzzleCalendar />
             </div>
 
             {/* <div className="flex50">

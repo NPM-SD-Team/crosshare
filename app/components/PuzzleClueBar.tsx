@@ -9,7 +9,9 @@ import { ClueText } from './ClueText.js';
 
 /*
  * The current clue, shown in a card under the grid, with arrows to move to
- * the previous / next clue (same as Shift+Tab / Tab).
+ * the previous / next clue (same as Shift+Tab / Tab). Clicking the clue
+ * itself switches direction (same as Space), and a new clue wipes in from
+ * the left.
  * Styles: .np_clueBar* in lib/NPM_style.scss.
  */
 export const PuzzleClueBar = memo(function PuzzleClueBar({
@@ -23,7 +25,7 @@ export const PuzzleClueBar = memo(function PuzzleClueBar({
   shouldConceal: boolean;
   dispatch: Dispatch<KeypressAction>;
 }) {
-  const go = (k: KeyK.PrevEntry | KeyK.NextEntry) => {
+  const go = (k: KeyK.PrevEntry | KeyK.NextEntry | KeyK.Direction) => {
     dispatch({ type: 'KEYPRESS', key: { k } });
   };
 
@@ -41,21 +43,34 @@ export const PuzzleClueBar = memo(function PuzzleClueBar({
         <FaChevronLeft aria-hidden="true" />
       </button>
 
-      <div className="np_clueBar__body" aria-live="polite">
+      <button
+        type="button"
+        className="np_clueBar__body"
+        aria-live="polite"
+        title={t`Switch direction`}
+        onClick={(e) => {
+          e.preventDefault();
+          go(KeyK.Direction);
+        }}
+      >
         {entry && hast ? (
-          <>
-            <div className="np_clueBar__label">
+          <span
+            // new key on each clue, so the wipe-in animation replays
+            key={entry.index}
+            className="np_clueBar__inner"
+          >
+            <span className="np_clueBar__label">
               {entry.labelNumber}{' '}
               {entry.direction === Direction.Across ? t`Across` : t`Down`}
-            </div>
-            <div data-conceal={shouldConceal} className="np_clueBar__text">
+            </span>
+            <span data-conceal={shouldConceal} className="np_clueBar__text">
               <ClueText entry={entry} hast={hast} />
-            </div>
-          </>
+            </span>
+          </span>
         ) : (
           ''
         )}
-      </div>
+      </button>
 
       <button
         type="button"

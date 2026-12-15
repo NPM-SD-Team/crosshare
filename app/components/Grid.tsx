@@ -148,6 +148,7 @@ export const GridView = ({
         ? flipped(grid, active, props.symmetry)
         : null;
     const isOpposite = !isActive && symmetricalCell === idx;
+    const isEntryCell = entryCells.some((p) => cellIndex(grid, p) === idx);
     cells.push(
       <Cell
         barRight={grid.vBars.has(idx)}
@@ -163,7 +164,14 @@ export const GridView = ({
         gridWidth={grid.width}
         gridHeight={grid.height}
         active={isActive}
-        entryCell={entryCells.some((p) => cellIndex(grid, p) === idx)}
+        entryCell={isEntryCell}
+        rippleDelay={
+          isEntryCell
+            ? (Math.abs(Math.floor(idx / grid.width) - active.row) +
+                Math.abs(col - active.col)) *
+              50
+            : 0
+        }
         refedCell={refedCells.some((p) => cellIndex(grid, p) === idx)}
         selected={selectedCells.some((p) => cellIndex(grid, p) === idx)}
         isSelecting={hasSelection}

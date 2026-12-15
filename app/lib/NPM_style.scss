@@ -24,6 +24,9 @@
   /* crossword board (behind the tiles; also shows through as blocks) */
   --np-board: #2e3a94;
 
+  /* red for check marks (wrong circle, revealed corner) */
+  --np-mark: #cf3f2e;
+
   /* the square you're on (puzzle page and daily widget): yellow from the
      top-left to the middle, fading to the title underline's red-orange in
      the bottom-right corner */
@@ -42,6 +45,13 @@
 button:focus:not(:focus-visible),
 a:focus:not(:focus-visible),
 [tabindex]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* The puzzle area takes keyboard focus whenever you click into it, and some
+   browsers draw a ring around all of it. The yellow square already shows
+   where you are, so no ring there. */
+.np_player [role='textbox']:focus {
   outline: none;
 }
 
@@ -850,6 +860,11 @@ a:focus:not(:focus-visible),
 }
 
 .np_player .np_layout .np_layout__board {
+  /* holds the glow and the gliding square (components/PuzzleBoardFx.tsx);
+     isolate keeps the square's multiply blend inside the board */
+  isolation: isolate;
+  position: relative;
+
   grid-column: 1;
   grid-row: 1;
 
@@ -886,6 +901,7 @@ a:focus:not(:focus-visible),
   );
   box-shadow: var(--np-shadow-lg);
 }
+
 
 /* The clue bar's slot is a fixed height (the board is sized around it);
    long clues make the bar grow downwards over what's below instead of
@@ -1074,9 +1090,10 @@ a:focus:not(:focus-visible),
   --current-cell-draft: var(--draft-on-bg);
 }
 
-/* the square you're on (gradient defined in :root above) */
+/* the square you're on: white, so the gliding gradient square on top
+   (.np_boardCursor, multiplied) shows at full color */
 .np_player .np_cell[data-state='active'] {
-  --current-cell-bg: var(--np-active-cell);
+  --current-cell-bg: var(--np-white);
   --current-cell-text: var(--np-navy);
   --current-cell-verified: var(--verified-on-bg);
   --current-cell-draft: var(--draft-on-bg);
@@ -1099,6 +1116,10 @@ a:focus:not(:focus-visible),
 .np_player .np_cell .np_cell__inner[data-hidden='false'] {
   border: 1.5px solid transparent;
   background-clip: padding-box;
+
+  /* the word's teal ripples out from the current square: each tile waits
+     --np-hl-delay (set by Grid.tsx from its distance to the square) */
+  transition: background-color 150ms ease-out var(--np-hl-delay, 0ms);
 }
 
 /* thick walls in barred puzzles */
@@ -1113,6 +1134,160 @@ a:focus:not(:focus-visible),
 .np_player .np_cell .np_cell__num {
   left: 0.12em;
   font-weight: 400;
+}
+
+/* Check / reveal marks, drawn instead of the old slash and eye icons:
+   red pencil circle = wrong, blue tick = checked and right,
+   red corner = revealed. data-mark is set in Cell.tsx. */
+.np_player .np_cell .np_cell__slash,
+.np_player .np_cell .np_cell__eye {
+  display: none;
+}
+
+.np_player .np_cell .np_cell__inner[data-mark]::after {
+  pointer-events: none;
+  content: '';
+  position: absolute;
+}
+
+.np_player .np_cell .np_cell__inner[data-mark='wrong']::after {
+  inset: 9%;
+
+  opacity: 0.85;
+  background: var(--np-mark);
+
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M62 9 C 86 14, 96 36, 91 58 C 86 82, 62 94, 40 90 C 16 85, 5 64, 9 42 C 13 20, 32 6, 56 8 L 70 14' fill='none' stroke='%23000' stroke-width='4.5' stroke-linecap='round'/></svg>")
+    center / 100% 100% no-repeat;
+
+  animation: np-draw-on 0.32s ease-out both;
+}
+
+.np_player .np_cell .np_cell__inner[data-mark='ok']::after {
+  right: 5%;
+  bottom: 6%;
+
+  width: 24%;
+  height: 20%;
+
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'><path d='M3 13 L11 20 L27 3' fill='none' stroke='%232D5D9A' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' opacity='.85'/></svg>")
+    center / contain no-repeat;
+
+  animation: np-draw-on 0.25s ease-out both;
+}
+
+.np_player .np_cell .np_cell__inner[data-mark='revealed']::after {
+  top: 6%;
+  right: 6%;
+
+  width: 20%;
+  height: 20%;
+
+  opacity: 0.8;
+  background: var(--np-mark);
+
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M2 2 L18 2 L18 18 Z' fill='%23000'/></svg>")
+    center / contain no-repeat;
+}
+
+@keyframes np-draw-on {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* --- board glow + gliding square (PuzzleBoardFx.tsx) ------------------ */
+
+@property --gx {
+  inherits: true;
+  initial-value: 50%;
+  syntax: '<percentage>';
+}
+
+@property --gy {
+  inherits: true;
+  initial-value: 45%;
+  syntax: '<percentage>';
+}
+
+/* the board's lighter center drifts toward the current square (--gx/--gy
+   are set from its position); drawn behind the tiles, over the padding */
+.np_player .np_boardGlow {
+  pointer-events: none;
+
+  position: absolute;
+  inset: 0;
+
+  border-radius: calc(var(--np-radius-lg) - var(--np-board-edge));
+
+  background: radial-gradient(
+    ellipse 70% 70% at var(--gx) var(--gy),
+    #4a5dba 0%,
+    #3a479f 60%,
+    #323e93 100%
+  );
+
+  transition:
+    --gx 0.45s ease-out,
+    --gy 0.45s ease-out;
+}
+
+/* fine grain over the panel */
+.np_player .np_boardGlow::after {
+  content: '';
+
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+
+  opacity: 0.15;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix values='1.4 0 0 0 -.2  1.4 0 0 0 -.2  1.4 0 0 0 -.2  0 0 0 0 1'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>")
+    0 0 / 310px 310px;
+  mix-blend-mode: soft-light;
+}
+
+/* The yellow-to-orange square. It sits on top of the tiles and multiplies,
+   so the (white) tile under it takes its colors and the letter and number
+   stay navy. Positioned over the tile at column --c, row --r of a
+   --w x --h grid, inside the board's padding, minus the tile gap. */
+.np_player .np_boardCursor {
+  --np-cell-w: calc((100% - 2 * var(--np-board-pad)) / var(--w));
+  --np-cell-h: calc((100% - 2 * var(--np-board-pad)) / var(--h));
+
+  pointer-events: none;
+
+  position: absolute;
+  top: calc(var(--np-board-pad) + var(--np-cell-h) * var(--r) + 1.5px);
+  left: calc(var(--np-board-pad) + var(--np-cell-w) * var(--c) + 1.5px);
+
+  width: calc(var(--np-cell-w) - 3px);
+  height: calc(var(--np-cell-h) - 3px);
+
+  background: var(--np-active-cell);
+  mix-blend-mode: multiply;
+
+  transition:
+    left 0.16s cubic-bezier(0.25, 0.8, 0.25, 1),
+    top 0.16s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.2s;
+
+  /* plays when it appears (first load, or a long jump remounts it) */
+  animation: np-cursor-pop 0.17s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+
+.np_player .np_boardCursor[data-hidden='true'] {
+  opacity: 0;
+}
+
+@keyframes np-cursor-pop {
+  from {
+    transform: scale(0.82);
+    opacity: 0.4;
+  }
 }
 
 /* --- current clue bar (under the board) ------------------------------- */
@@ -1162,10 +1337,39 @@ a:focus:not(:focus-visible),
 }
 
 .np_clueBar__body {
+  cursor: pointer;
+
   overflow: hidden;
   flex: 1;
+  align-self: stretch;
+
   min-width: 0;
+  padding: 0;
+  border: none;
+
+  font: inherit;
+  color: inherit;
   text-align: center;
+
+  background: none;
+}
+
+/* a new clue wipes in from the left */
+.np_clueBar__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: np-clue-wipe 0.23s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes np-clue-wipe {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+
+  to {
+    clip-path: inset(-20% 0);
+  }
 }
 
 .np_clueBar__label {
@@ -1178,6 +1382,7 @@ a:focus:not(:focus-visible),
 
 /* the whole clue, however many lines */
 .np_clueBar__text {
+  display: block;
   font-size: 1.1rem;
   line-height: 1.2;
 }
@@ -1291,6 +1496,7 @@ a:focus:not(:focus-visible),
 
 .np_player .np_clues .np_clues__list .np_clue[data-dim='true'] .np_clue__text {
   color: var(--np-slate);
+  text-decoration: line-through 2px var(--np-board);
 }
 
 .np_player
@@ -1372,4 +1578,416 @@ a:focus:not(:focus-visible),
 
 .np_keys__label {
   margin: 0;
+}
+
+/* --- Check / Reveal menus ----------------------------------------------
+ * The dropdowns open in an Overlay (portaled to #modal, so outside
+ * .np_player); Puzzle.tsx gives it the np_menu class. Instead of a dark
+ * full-screen box it's a small white card under its button
+ * (--anchor-top / --anchor-right come from TopBarDropDown).
+ * The "div." prefix beats the Overlay module's own rules.
+ * --------------------------------------------------------------------- */
+
+div.np_menu {
+  overflow: visible;
+  background-color: transparent;
+}
+
+div.np_menu .np_overlay__inner {
+  position: fixed;
+  top: calc(var(--anchor-top, 60px) + 6px);
+  right: var(--anchor-right, 16px);
+  transform-origin: top right;
+
+  width: auto;
+  min-width: 190px;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  border: 2px solid var(--np-navy);
+  border-radius: var(--np-radius);
+
+  font-family: var(--np-font);
+  color: var(--np-navy);
+
+  background: var(--np-white);
+  box-shadow: 0 6px 18px rgb(28 35 102 / 18%);
+
+  animation: np-menu-in 0.16s ease-out;
+}
+
+div.np_menu .np_overlay__close,
+div.np_menu .np_menuItem__icon,
+div.np_menu .np_menuItem__hint {
+  display: none;
+}
+
+div.np_menu .np_overlay__inner > div > div {
+  display: flex;
+  flex-direction: column;
+}
+
+div.np_menu .np_menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--np-navy);
+  text-align: left;
+
+  background: none;
+}
+
+div.np_menu .np_menuItem:hover,
+div.np_menu .np_menuItem:focus-visible {
+  background: color-mix(in srgb, var(--np-teal) 45%, #fff);
+}
+
+div.np_menu .np_menuItem__content,
+div.np_menu .np_menuItem__text {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Autocheck goes last, under a thin line */
+div.np_menu .np_menuItem--auto {
+  order: 1;
+  margin-top: 4px;
+  border-top: 1px solid rgb(142 145 150 / 60%);
+  border-radius: 0 0 8px 8px;
+}
+
+@keyframes np-menu-in {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+}
+
+/* --- Settings panel ----------------------------------------------------
+ * Also an Overlay (np_settings). The page behind is veiled and blurred;
+ * the panel is a white card with the solver preferences as checkbox rows
+ * (with a short hint under each), the other actions as a second group,
+ * then Resume, links and "Revert to default settings".
+ * Markup: the settings TopBarDropDown in Puzzle.tsx, SolverPreferencesList.tsx.
+ * --------------------------------------------------------------------- */
+
+div.np_settings {
+  background-color: rgb(244 246 252 / 72%);
+  backdrop-filter: blur(8px);
+}
+
+div.np_settings .np_overlay__inner {
+  width: min(560px, calc(100% - 24px));
+  margin: 4vh auto;
+  border: 4px solid var(--np-navy);
+  border-radius: var(--np-radius-lg);
+
+  font-family: var(--np-font);
+  color: var(--np-navy);
+
+  background: var(--np-white);
+  box-shadow: 6px 8px 0 var(--np-navy);
+
+  animation: np-menu-in 0.2s ease-out;
+}
+
+div.np_settings .np_overlay__close {
+  display: none;
+}
+
+div.np_settings .np_settings__box {
+  padding: 20px 22px 16px;
+}
+
+div.np_settings .np_settings__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+div.np_settings .np_settings__title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+div.np_settings .np_settings__closeBtn,
+div.np_settings .np_settings__revert {
+  cursor: pointer;
+
+  padding: 4px 2px;
+  border: none;
+
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--np-navy);
+  text-decoration: underline 1px var(--np-slate);
+  text-underline-offset: 3px;
+
+  background: none;
+}
+
+div.np_settings .np_settings__closeBtn {
+  margin-left: auto;
+}
+
+div.np_settings .np_settings__sub {
+  flex-basis: 100%;
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  color: var(--np-slate);
+}
+
+div.np_settings .np_settings__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+div.np_settings .np_settings__group {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  border: 2.5px solid var(--np-navy);
+  border-radius: var(--np-radius);
+
+  background: var(--np-white);
+  box-shadow: 2px 3px 0 var(--np-navy);
+}
+
+/* the group speaks for itself; no "Solver Preferences" heading */
+div.np_settings .np_settings__group > h2 {
+  display: none;
+}
+
+div.np_settings .np_settings__group > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+div.np_settings .np_settings__group > ul > li {
+  margin: 0;
+}
+
+div.np_settings .np_settings__group > ul > li + li,
+div.np_settings .np_settings__actions > * + * {
+  border-top: 1.5px solid rgb(27 26 24 / 22%);
+}
+
+/* one preference: label + hint on the left, checkbox on the right */
+div.np_settings .np_pref {
+  cursor: pointer;
+
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
+  margin: 0;
+  padding: 8px 12px;
+}
+
+div.np_settings .np_pref:hover {
+  background: color-mix(in srgb, var(--np-teal) 30%, #fff);
+}
+
+.np_pref__txt {
+  display: inline-flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+
+  min-width: 0;
+}
+
+/* hints only show in this panel (the account page lists the same prefs) */
+.np_pref__hint {
+  display: none;
+}
+
+div.np_settings .np_pref__label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+div.np_settings .np_pref__hint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--np-slate);
+}
+
+/* the checkbox: navy square with a hard shadow, teal with a tick when on */
+div.np_settings .np_pref__box {
+  cursor: pointer;
+
+  position: relative;
+
+  flex: none;
+  order: 2;
+
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2.5px solid var(--np-navy);
+  border-radius: 6px;
+
+  appearance: none;
+  background: var(--np-white) center / 88% no-repeat;
+  box-shadow: 0 2px 0 var(--np-navy);
+
+  transition: background-color 0.15s;
+}
+
+div.np_settings .np_pref__box:checked {
+  background-color: var(--np-teal);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%231C2366' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
+
+/* the other actions (draft entry, restart, mute, keyboard, admin links) */
+div.np_settings .np_settings__actions .np_menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: none;
+
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--np-navy);
+  text-align: left;
+  text-decoration: none;
+
+  background: none;
+}
+
+div.np_settings .np_settings__actions .np_menuItem__content,
+div.np_settings .np_settings__actions .np_menuItem__text {
+  gap: 12px;
+
+  width: auto;
+  margin: 0;
+  padding: 0;
+
+  font-size: inherit;
+}
+
+div.np_settings .np_menuItem__icon {
+  font-size: 1.2rem;
+}
+
+div.np_settings .np_settings__actions .np_menuItem__hint {
+  font-weight: 400;
+  color: var(--np-slate);
+}
+
+/* Resume + links + revert */
+div.np_settings .np_settings__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px solid var(--np-navy);
+}
+
+/* (unrelated to the menus' rule above; they never share an overlay) */
+/* stylelint-disable-next-line no-descending-specificity */
+div.np_settings .np_settings__foot > div {
+  margin: 0;
+}
+
+/* "Navigation" heading isn't needed */
+div.np_settings .np_settings__foot > div:first-child {
+  display: none;
+}
+
+div.np_settings .np_settings__foot .np_settings__resume {
+  height: 48px;
+  padding: 0 36px;
+  font-size: 1.15rem;
+  background: var(--np-yellow);
+}
+
+/* links: icon + teal-underlined text, stacked */
+div.np_settings .np_settings__foot .np_menuItem {
+  display: inline-flex;
+  align-items: center;
+
+  width: auto;
+  margin: 0 0 6px;
+  padding: 0;
+
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--np-navy);
+  text-decoration: none;
+
+  background: none;
+}
+
+div.np_settings .np_settings__foot .np_menuItem__content,
+div.np_settings .np_settings__foot .np_menuItem__text {
+  gap: 10px;
+
+  width: auto;
+  margin: 0;
+
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+div.np_settings .np_settings__foot .np_menuItem__text {
+  text-decoration: underline 2px var(--np-teal);
+  text-underline-offset: 4px;
+}
+
+div.np_settings .np_settings__foot .np_menuItem:hover .np_menuItem__text {
+  text-decoration-color: var(--np-navy);
+}
+
+div.np_settings .np_settings__foot > div:nth-child(3) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+div.np_settings .np_settings__revert {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+div.np_settings .np_settings__actions .np_menuItem:hover {
+  background: color-mix(in srgb, var(--np-teal) 30%, #fff);
+}
+
+@media (width >= 1000px) {
+  div.np_settings .np_overlay__inner {
+    width: min(900px, calc(100vw - 48px));
+  }
+
+  div.np_settings .np_settings__groups {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+    align-items: start;
+  }
 }

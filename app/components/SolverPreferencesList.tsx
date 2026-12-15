@@ -1,4 +1,5 @@
 import { setDoc } from 'firebase/firestore';
+import type { MouseEvent } from 'react';
 import { getDocRef } from '../lib/firebaseWrapper.js';
 import {
   AccountPrefsFlagsT,
@@ -13,6 +14,9 @@ interface PrefSettingProps {
   userId?: string;
   flag: keyof AccountPrefsFlagsT;
   text: string;
+  /** Short explanation; only shown in the puzzle page's Settings panel
+   *  (.np_settings in lib/NPM_style.scss) */
+  hint?: string;
   invert?: boolean;
   onGuestPrefsChange?: (prefs: SolverPrefsT) => void;
 }
@@ -21,9 +25,9 @@ export const PrefSetting = (props: PrefSettingProps) => {
   const { showSnackbar } = useSnackbar();
   const prefSet = props.prefs?.[props.flag] ?? false;
   return (
-    <label>
+    <label className="np_pref">
       <input
-        className="marginRight1em"
+        className="marginRight1em np_pref__box"
         type="checkbox"
         checked={props.invert ? !prefSet : prefSet}
         onChange={logAsyncErrors(async (e) => {
@@ -51,7 +55,10 @@ export const PrefSetting = (props: PrefSettingProps) => {
           e.stopPropagation();
         }}
       />
-      {props.text}
+      <span className="np_pref__txt">
+        <span className="np_pref__label">{props.text}</span>
+        {props.hint ? <span className="np_pref__hint">{props.hint}</span> : ''}
+      </span>
     </label>
   );
 };
@@ -72,7 +79,8 @@ export const SolverPreferencesList = ({
           prefs={prefs}
           userId={userId}
           flag={'advanceOnPerpendicular'}
-          text="Advance to next square when changing direction with arrow keys"
+          text="Move a square when switching direction"
+          hint="An arrow key that changes direction also moves the cursor"
           onGuestPrefsChange={onGuestPrefsChange}
         />
       </li>
@@ -82,7 +90,8 @@ export const SolverPreferencesList = ({
           userId={userId}
           flag={'dontSkipCompleted'}
           invert={true}
-          text="Skip over completed squares after entering a letter"
+          text="Skip over filled squares"
+          hint="Typing jumps past letters you've already entered"
           onGuestPrefsChange={onGuestPrefsChange}
         />
       </li>
@@ -92,7 +101,7 @@ export const SolverPreferencesList = ({
           userId={userId}
           flag={'dontAdvanceWordAfterCompletion'}
           invert={true}
-          text="Move to next clue after completing an entry"
+          text="Move to the next clue when a word is complete"
           onGuestPrefsChange={onGuestPrefsChange}
         />
       </li>
@@ -101,7 +110,8 @@ export const SolverPreferencesList = ({
           prefs={prefs}
           userId={userId}
           flag={'solveDownsOnly'}
-          text="Start puzzles in downs-only mode"
+          text="Downs-only mode"
+          hint="Start puzzles with the Across clues hidden, so you solve from the Down clues alone"
           onGuestPrefsChange={onGuestPrefsChange}
         />
       </li>
@@ -111,10 +121,53 @@ export const SolverPreferencesList = ({
           userId={userId}
           flag={'dontPauseOnLostFocus'}
           invert={true}
-          text="Automatically pause solving when page loses focus"
+          text="Pause when you leave the page"
+          hint="The clock stops if you switch tabs or windows"
           onGuestPrefsChange={onGuestPrefsChange}
         />
       </li>
     </>
+  );
+};
+
+/** The solver preferences above, all back to their defaults (every flag off). */
+const SOLVER_PREF_DEFAULTS = {
+  advanceOnPerpendicular: false,
+  dontSkipCompleted: false,
+  dontAdvanceWordAfterCompletion: false,
+  solveDownsOnly: false,
+  dontPauseOnLostFocus: false,
+} satisfies Partial<AccountPrefsFlagsT>;
+
+export const RevertSolverPrefsButton = ({
+  prefs,
+  userId,
+  onGuestPrefsChange,
+  className,
+}: {
+  prefs?: AccountPrefsT;
+  userId?: string;
+  onGuestPrefsChange?: (prefs: SolverPrefsT) => void;
+  className?: string;
+}) => {
+  const { showSnackbar } = useSnackbar();
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={logAsyncErrors(async (e: MouseEvent<HTMLButtonElement>) => {
+        e.stopPropagation();
+        if (userId) {
+          await setDoc(getDocRef('prefs', userId), SOLVER_PREF_DEFAULTS, {
+            merge: true,
+          });
+        } else {
+          onGuestPrefsChange?.({ ...prefs, ...SOLVER_PREF_DEFAULTS });
+        }
+        showSnackbar('Preferences reset');
+      })}
+    >
+      Revert to default settings
+    </button>
   );
 };

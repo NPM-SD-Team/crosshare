@@ -37,6 +37,9 @@ interface CellProps {
   wasRevealed: boolean | undefined;
   cellColor?: number;
   isOpposite: boolean;
+  /** ms before this square turns teal; makes the word highlight ripple out
+   *  from the current square (puzzle page only, see lib/NPM_style.scss) */
+  rippleDelay?: number;
 }
 
 function mixColors(colors: string[]) {
@@ -158,8 +161,22 @@ export const Cell = memo(function Cell(props: CellProps) {
             props.onMouseEnter({ row: props.row, col: props.column });
           }
         }}
-        style={{ ...(!useCQ && { fontSize: `${cqw}px` }) }}
+        style={{
+          ...(!useCQ && { fontSize: `${cqw}px` }),
+          ...(props.rippleDelay && {
+            '--np-hl-delay': `${props.rippleDelay}ms`,
+          }),
+        }}
         data-hidden={props.hidden}
+        data-mark={
+          props.isWrong
+            ? 'wrong'
+            : props.wasRevealed
+              ? 'revealed'
+              : props.isVerified
+                ? 'ok'
+                : undefined
+        }
         data-bar-right={
           !props.hidden &&
           props.barRight &&
@@ -194,7 +211,7 @@ export const Cell = memo(function Cell(props: CellProps) {
           <>
             <div className={clsx('np_cell__num', styles.number)}>
               {props.wasRevealed ? (
-                <div className={styles.eye}>
+                <div className={clsx('np_cell__eye', styles.eye)}>
                   <FaEye />
                 </div>
               ) : (
@@ -215,7 +232,7 @@ export const Cell = memo(function Cell(props: CellProps) {
               )}
             >
               {props.isWrong ? (
-                <div className={styles.slash}>
+                <div className={clsx('np_cell__slash', styles.slash)}>
                   <FaSlash />
                 </div>
               ) : (

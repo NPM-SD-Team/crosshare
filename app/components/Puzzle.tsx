@@ -149,10 +149,14 @@ import {
 } from './SlateIcons.js';
 import { SlateBegin, SlatePause } from './SlateOverlays.js';
 import { useSnackbar } from './Snackbar.js';
+import { BoardCursor, BoardGlow } from './PuzzleBoardFx.js';
 import { PuzzleClueBar } from './PuzzleClueBar.js';
 import { PuzzleControls } from './PuzzleControls.js';
 import { ShortcutLegend } from './ShortcutLegend.js';
-import { SolverPreferencesList } from './SolverPreferencesList.js';
+import {
+  RevertSolverPrefsButton,
+  SolverPreferencesList,
+} from './SolverPreferencesList.js';
 import {
   TopBarDropDown,
   TopBarDropDownLink,
@@ -1036,21 +1040,42 @@ export const Puzzle = ({
         dispatch={dispatch}
         aspectRatio={state.grid.width / state.grid.height}
         square={
-          <GridView
-            isEnteringRebus={state.isEnteringRebus}
-            rebusValue={state.rebusValue}
-            grid={state.grid}
-            active={state.active}
-            entryRefs={refs}
-            dispatch={dispatch}
-            revealedCells={state.revealedCells}
-            verifiedCells={state.verifiedCells}
-            draftCells={state.draftCells}
-            draftMode={state.draftMode}
-            wrongCells={state.wrongCells}
-            showAlternates={state.success ? state.alternateSolutions : null}
-            answers={state.answers}
-          />
+          <>
+            {isSlate ? (
+              ''
+            ) : (
+              <BoardGlow
+                active={state.active}
+                width={state.grid.width}
+                height={state.grid.height}
+              />
+            )}
+            <GridView
+              isEnteringRebus={state.isEnteringRebus}
+              rebusValue={state.rebusValue}
+              grid={state.grid}
+              active={state.active}
+              entryRefs={refs}
+              dispatch={dispatch}
+              revealedCells={state.revealedCells}
+              verifiedCells={state.verifiedCells}
+              draftCells={state.draftCells}
+              draftMode={state.draftMode}
+              wrongCells={state.wrongCells}
+              showAlternates={state.success ? state.alternateSolutions : null}
+              answers={state.answers}
+            />
+            {isSlate ? (
+              ''
+            ) : (
+              <BoardCursor
+                active={state.active}
+                width={state.grid.width}
+                height={state.grid.height}
+                hidden={state.isEnteringRebus}
+              />
+            )}
+          </>
         }
         header={
           isSlate ? (
@@ -1115,10 +1140,13 @@ export const Puzzle = ({
             contentWidth={170}
             icon={isSlate ? <Check /> : <FaCheck />}
             text={t`Check`}
+            overlayClassName={isSlate ? undefined : 'np_menu'}
+            innerPadding={isSlate ? undefined : '5px'}
           >
             {() => (
               <>
                 <TopBarDropDownLink
+                  className="np_menuItem--auto"
                   icon={<AutoCheck />}
                   text={t`Autocheck`}
                   onClick={() => {
@@ -1179,6 +1207,8 @@ export const Puzzle = ({
           icon={isSlate ? <Reveal /> : <FaEye />}
           text={t`Reveal`}
           contentWidth={160}
+          overlayClassName={isSlate ? undefined : 'np_menu'}
+          innerPadding={isSlate ? undefined : '5px'}
         >
           {() => (
             <>
@@ -1254,149 +1284,189 @@ export const Puzzle = ({
           }}
           //settings menu gear
           icon={isSlate ? <More /> : <FaCog />}
+          hoverText={t`Settings`}
+          overlayClassName={isSlate ? undefined : 'np_settings'}
+          innerPadding={isSlate ? undefined : '0'}
         >
-          {() => (
-            <div className={styles.topBarPuzzleMoreDropdown}>
+          {(close) => (
+            /* Clicks inside the panel don't close it (the overlay behind it
+               closes on click); the action rows, Close and Resume do.
+               Styles: .np_settings* in lib/NPM_style.scss */
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+            <div
+              className={clsx(
+                styles.topBarPuzzleMoreDropdown,
+                'np_settings__box'
+              )}
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+              role="presentation"
+            >
               {isSlate ? (
                 ''
               ) : (
-                <>
-                  {mounted ? (
+                <div className="np_settings__head">
+                  <h2 className="np_settings__title">{t`Settings`}</h2>
+                  <button
+                    type="button"
+                    className="np_settings__closeBtn"
+                    onClick={close}
+                  >
+                    {t`Close`}
+                  </button>
+                  <p className="np_settings__sub">
+                    {t`The clock is stopped while this is open.`}
+                  </p>
+                </div>
+              )}
+              <div className="np_settings__groups">
+                {!isSlate && mounted ? (
+                  <div className="np_settings__group">
+                    <h2 className={styles.solverPreferencesHeader}>
+                      {t`Solver Preferences`}
+                    </h2>
+                    <ul className={styles.solverPrefList}>
+                      <SolverPreferencesList
+                        prefs={props.prefs}
+                        userId={
+                          user && !user.isAnonymous ? user.uid : undefined
+                        }
+                        onGuestPrefsChange={authContext.updateGuestPrefs}
+                      />
+                    </ul>
+                  </div>
+                ) : (
+                  ''
+                )}
+                {/* every action here also closes the panel */}
+                {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
+                <div
+                  className="np_settings__group np_settings__actions"
+                  onClick={close}
+                  role="presentation"
+                >
+                  {!state.success ? (
                     <>
-                      <h2 className={styles.solverPreferencesHeader}>
-                        {t`Solver Preferences`}
-                      </h2>
-                      <ul
-                        className={styles.solverPrefList}
-                        onClick={(e) => {
-                          e.stopPropagation();
+                      <TopBarDropDownLink
+                        icon={<FaPencilAlt />}
+                        text={
+                          state.draftMode ? t`Stop Draft Entry` : t`Draft Entry`
+                        }
+                        shortcutHint={<PeriodKey />}
+                        onClick={() => {
+                          const kpa: KeypressAction = {
+                            type: 'KEYPRESS',
+                            key: { k: KeyK.Draft },
+                          };
+                          dispatch(kpa);
                         }}
-                        role="presentation"
-                      >
-                        <SolverPreferencesList
-                          prefs={props.prefs}
-                          userId={
-                            user && !user.isAnonymous ? user.uid : undefined
-                          }
-                          onGuestPrefsChange={authContext.updateGuestPrefs}
-                        />
-                      </ul>
+                      />
                     </>
                   ) : (
                     ''
                   )}
-                </>
-              )}
-              {/*Exit stuff----------- */}
-              <div className={styles.navigationHeader}>{'Navigation'}</div>
-              <div className={styles.navigationResume}>
-                <Button
-                  onClick={() => {
-                    close();
-                  }}
-                  text={t`Resume`}
-                />
-              </div>
-              <DefaultNavigation />
-
-              {!state.success ? (
-                <>
                   <TopBarDropDownLink
-                    icon={<FaPencilAlt />}
-                    text={
-                      state.draftMode ? t`Stop Draft Entry` : t`Draft Entry`
-                    }
-                    shortcutHint={<PeriodKey />}
+                    icon={<FaBackward />}
+                    text={t`Restart Puzzle`}
                     onClick={() => {
-                      const kpa: KeypressAction = {
-                        type: 'KEYPRESS',
-                        key: { k: KeyK.Draft },
-                      };
-                      dispatch(kpa);
+                      restartCache();
                     }}
                   />
-                </>
-              ) : (
-                ''
-              )}
-              <TopBarDropDownLink
-                icon={<FaBackward />}
-                text={t`Restart Puzzle`}
-                onClick={() => {
-                  restartCache();
-                }}
-              />
-              {muted ? (
-                <TopBarDropDownLink
-                  icon={<FaVolumeUp />}
-                  text={t`Unmute`}
-                  onClick={() => {
-                    setMuted(false);
-                  }}
-                />
-              ) : (
-                <TopBarDropDownLink
-                  icon={<FaVolumeMute />}
-                  text={t`Mute`}
-                  onClick={() => {
-                    setMuted(true);
-                  }}
-                />
-              )}
-              <TopBarDropDownLink
-                icon={<FaKeyboard />}
-                text={t`Toggle Keyboard`}
-                onClick={() => {
-                  setToggleKeyboard(!toggleKeyboard);
-                }}
-              />
-
-              {mounted && props.isAdmin ? (
-                <>
-                  <TopBarDropDownLink
-                    icon={<FaGlasses />}
-                    text="Moderate"
-                    onClick={() => {
-                      dispatch({ type: 'TOGGLEMODERATING' });
-                    }}
-                  />
-                  <TopBarDropDownLinkA
-                    href="/admin"
-                    icon={<FaUserLock />}
-                    text="Admin"
-                  />
-                </>
-              ) : (
-                ''
-              )}
-              {mounted &&
-              (props.isAdmin || props.user?.uid === puzzle.authorId) ? (
-                <>
-                  <TopBarDropDownLinkA
-                    href={`/stats/${puzzle.id}`}
-                    icon={<IoMdStats />}
-                    text={t`Stats`}
-                  />
-                  <TopBarDropDownLinkA
-                    href={`/edit/${puzzle.id}`}
-                    icon={<FaEdit />}
-                    text={t`Edit`}
-                  />
-                  {!isEmbed ? (
+                  {muted ? (
                     <TopBarDropDownLink
-                      icon={<ImEmbed />}
-                      text={t`Embed`}
+                      icon={<FaVolumeUp />}
+                      text={t`Unmute`}
                       onClick={() => {
-                        dispatch({ type: 'TOGGLEEMBEDOVERLAY' });
+                        setMuted(false);
                       }}
                     />
                   ) : (
+                    <TopBarDropDownLink
+                      icon={<FaVolumeMute />}
+                      text={t`Mute`}
+                      onClick={() => {
+                        setMuted(true);
+                      }}
+                    />
+                  )}
+                  <TopBarDropDownLink
+                    icon={<FaKeyboard />}
+                    text={t`Toggle Keyboard`}
+                    onClick={() => {
+                      setToggleKeyboard(!toggleKeyboard);
+                    }}
+                  />
+
+                  {mounted && props.isAdmin ? (
+                    <>
+                      <TopBarDropDownLink
+                        icon={<FaGlasses />}
+                        text="Moderate"
+                        onClick={() => {
+                          dispatch({ type: 'TOGGLEMODERATING' });
+                        }}
+                      />
+                      <TopBarDropDownLinkA
+                        href="/admin"
+                        icon={<FaUserLock />}
+                        text="Admin"
+                      />
+                    </>
+                  ) : (
                     ''
                   )}
-                </>
-              ) : (
-                ''
-              )}
+                  {mounted &&
+                  (props.isAdmin || props.user?.uid === puzzle.authorId) ? (
+                    <>
+                      <TopBarDropDownLinkA
+                        href={`/stats/${puzzle.id}`}
+                        icon={<IoMdStats />}
+                        text={t`Stats`}
+                      />
+                      <TopBarDropDownLinkA
+                        href={`/edit/${puzzle.id}`}
+                        icon={<FaEdit />}
+                        text={t`Edit`}
+                      />
+                      {!isEmbed ? (
+                        <TopBarDropDownLink
+                          icon={<ImEmbed />}
+                          text={t`Embed`}
+                          onClick={() => {
+                            dispatch({ type: 'TOGGLEEMBEDOVERLAY' });
+                          }}
+                        />
+                      ) : (
+                        ''
+                      )}
+                    </>
+                  ) : (
+                    ''
+                  )}
+                </div>
+              </div>
+              <div className="np_settings__foot">
+                <div className={styles.navigationHeader}>{'Navigation'}</div>
+                <div className={styles.navigationResume}>
+                  <Button
+                    className="np_settings__resume"
+                    onClick={close}
+                    text={t`Resume puzzle`}
+                  />
+                </div>
+                <DefaultNavigation />
+                {!isSlate && mounted ? (
+                  <RevertSolverPrefsButton
+                    className="np_settings__revert"
+                    prefs={props.prefs}
+                    userId={user && !user.isAnonymous ? user.uid : undefined}
+                    onGuestPrefsChange={authContext.updateGuestPrefs}
+                  />
+                ) : (
+                  ''
+                )}
+              </div>
             </div>
           )}
         </TopBarDropDown>

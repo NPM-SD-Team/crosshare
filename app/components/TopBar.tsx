@@ -26,7 +26,7 @@ import { withBasePath } from '../lib/basePath.js';
 import { getDocRef } from '../lib/firebaseWrapper.js';
 import { NotificationT } from '../lib/notificationTypes.js';
 import { ANIMATION_DELAY } from '../lib/style.js';
-import { logAsyncErrors, slugify } from '../lib/utils.js';
+import { clsx, logAsyncErrors, slugify } from '../lib/utils.js';
 import { AuthContext } from './AuthContext.js';
 import { ButtonAsLink } from './Buttons.js';
 import { EmbedContext } from './EmbedContext.js';
@@ -37,6 +37,9 @@ import styles from './TopBar.module.scss';
 interface TopBarDropdownProps {
   onClose?: () => void;
   onClick?: () => void;
+  /** Global class for the dropdown's overlay (see Overlay) */
+  overlayClassName?: string;
+  innerPadding?: string;
   text?: string | undefined;
   icon: ReactNode;
   hoverText?: string;
@@ -51,6 +54,10 @@ interface TopBarDropdownProps {
 
 export const TopBarDropDown = (props: TopBarDropdownProps) => {
   const [dropped, setDropped] = useState(false);
+  // where the button is, so a styled overlay can sit right under it
+  const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(
+    null
+  );
   const close = () => {
     props.onClose?.();
     setDropped(false);
@@ -58,7 +65,12 @@ export const TopBarDropDown = (props: TopBarDropdownProps) => {
   return (
     <>
       <TopBarLink
-        onClick={() => {
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setAnchor({
+            top: r.bottom,
+            right: document.documentElement.clientWidth - r.right,
+          });
           setDropped(!dropped);
           props.onClick?.();
         }}
@@ -67,7 +79,21 @@ export const TopBarDropDown = (props: TopBarDropdownProps) => {
         hoverText={props.hoverText}
         hasPopup
       />
-      <Overlay onClick={close} closeCallback={close} hidden={!dropped}>
+      <Overlay
+        onClick={close}
+        closeCallback={close}
+        hidden={!dropped}
+        className={props.overlayClassName}
+        innerPadding={props.innerPadding}
+        style={
+          anchor
+            ? ({
+                '--anchor-top': `${anchor.top}px`,
+                '--anchor-right': `${anchor.right}px`,
+              } as CSSProperties)
+            : undefined
+        }
+      >
         <div
           style={
             {
@@ -118,12 +144,16 @@ interface TopBarDropDownLinkCommonProps {
 }
 const TopBarDropDownLinkContents = (props: TopBarDropDownLinkCommonProps) => {
   return (
-    <div className={styles.dropdownLinkContent}>
-      <div className={styles.dropdownLinkIcon}>{props.icon}</div>
-      <div className={styles.dropdownLinkText}>
+    <div className={clsx('np_menuItem__content', styles.dropdownLinkContent)}>
+      <div className={clsx('np_menuItem__icon', styles.dropdownLinkIcon)}>
+        {props.icon}
+      </div>
+      <div className={clsx('np_menuItem__text', styles.dropdownLinkText)}>
         {props.text}
         {props.shortcutHint !== undefined ? (
-          <span className={styles.dropdownLinkShortcut}>
+          <span
+            className={clsx('np_menuItem__hint', styles.dropdownLinkShortcut)}
+          >
             {' '}
             (<Trans>hotkey</Trans>:{' '}
             <span className={styles.shortcutHint}>{props.shortcutHint}</span> )
@@ -138,12 +168,14 @@ const TopBarDropDownLinkContents = (props: TopBarDropDownLinkCommonProps) => {
 
 interface TopBarDropDownLinkProps extends TopBarDropDownLinkCommonProps {
   onClick?: () => void;
+  /** extra global class, e.g. for restyled menus in lib/NPM_style.scss */
+  className?: string;
 }
 export const TopBarDropDownLink = (props: TopBarDropDownLinkProps) => {
   return (
     <button
       title={props.text}
-      className={styles.dropdownLink}
+      className={clsx('np_menuItem', styles.dropdownLink, props.className)}
       onClick={props.onClick}
     >
       <TopBarDropDownLinkContents {...props} />
@@ -162,7 +194,11 @@ export const TopBarDropDownLinkImage = (
   props: TopBarDropDownLinkImageProps
 ) => {
   return (
-    <Link href={props.href} title={props.text} className={styles.dropdownLink}>
+    <Link
+      href={props.href}
+      title={props.text}
+      className={clsx('np_menuItem', styles.dropdownLink)}
+    >
       <TopBarDropDownLinkContents
         {...props}
         icon={
@@ -190,7 +226,11 @@ interface TopBarDropDownLinkAProps extends TopBarDropDownLinkCommonProps {
 }
 export const TopBarDropDownLinkA = (props: TopBarDropDownLinkAProps) => {
   return (
-    <Link href={props.href} title={props.text} className={styles.dropdownLink}>
+    <Link
+      href={props.href}
+      title={props.text}
+      className={clsx('np_menuItem', styles.dropdownLink)}
+    >
       <TopBarDropDownLinkContents {...props} />
     </Link>
   );
@@ -239,7 +279,7 @@ const TopBarLinkContents = (props: TopBarLinkCommonProps) => {
 };
 
 interface TopBarLinkProps extends TopBarLinkCommonProps {
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   hoverText?: string;
   /** True when the button opens a dropdown menu */
   hasPopup?: boolean;
@@ -260,7 +300,8 @@ export const TopBarLink = (props: TopBarLinkProps) => {
   );
 };
 
-interface TopBarLinkAProps extends TopBarLinkProps {
+interface TopBarLinkAProps extends Omit<TopBarLinkProps, 'onClick'> {
+  onClick?: () => void;
   disabled?: boolean;
   href: string;
   as?: string;
