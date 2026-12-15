@@ -7,11 +7,12 @@ import {
 } from 'firebase/auth';
 import type { AuthError, User, UserCredential } from 'firebase/auth';
 import { query, where } from 'firebase/firestore';
-import { getValidatedAndDelete, setInCache } from '../lib/dbUtils.js';
+import { copyPlaysIfDestinationMissing } from '../lib/anonymousPlayMigration.js';
+import { withBasePath } from '../lib/basePath.js';
+import { getValidatedAndDelete /*, setInCache*/ } from '../lib/dbUtils.js';
 import { LegacyPlayV } from '../lib/dbtypes.js';
 import { getAuth, getCollection } from '../lib/firebaseWrapper.js';
 import { event } from '../lib/gtag.js';
-import { withBasePath } from '../lib/basePath.js';
 import { ButtonAsLink } from './Buttons.js';
 
 interface GoogleButtonProps {
@@ -90,8 +91,16 @@ export const GoogleLinkButton = ({
       })
       .catch(async (error: unknown) => {
         if ((error as AuthError).code !== 'auth/credential-already-in-use') {
-          console.log(error);
-          return;
+          if ((error as AuthError).code == 'auth/email-already-in-use') {
+            console.log(
+              'Recieved error code: ',
+              error,
+              '. Applying workaround.'
+            );
+          } else {
+            console.log(error);
+            return;
+          }
         }
         const credential = OAuthProvider.credentialFromError(
           error as AuthError
@@ -113,6 +122,9 @@ export const GoogleLinkButton = ({
             if (!newUser) {
               throw new Error('missing new user after link');
             }
+
+            await copyPlaysIfDestinationMissing(plays, newUser.uid);
+            /*
             await Promise.all(
               plays.map((play) => {
                 play.u = newUser.uid;
@@ -129,6 +141,7 @@ export const GoogleLinkButton = ({
               })
             );
             console.log('linked and merged plays');
+            */
             if (postSignIn) {
               return postSignIn(newUser);
             }
