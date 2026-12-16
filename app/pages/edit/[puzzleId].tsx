@@ -56,6 +56,7 @@ import {
 } from '../../lib/utils.js';
 import { CluedEntry, addClues, fromCells } from '../../lib/viewableGrid.js';
 import styles from './editPuzzle.module.css';
+import { CompanyName } from '../../lib/brandingInfo.js';
 
 export const getServerSideProps = withTranslation(() => {
   return Promise.resolve({ props: {} });
@@ -404,7 +405,7 @@ const PuzzleEditor = ({
     <>
       <GridContext.Provider value={grid}>
         <Head>
-          <title>{`Editing | ${puzzle.title} | Nebraska Public Media`}</title>
+          <title>{`Editing | ${puzzle.title} | ${CompanyName}`}</title>
         </Head>
         <DefaultTopBar />
         <div className="margin1em">
@@ -530,7 +531,7 @@ const PuzzleEditor = ({
             </>
           )}
           <h3>Author Tag</h3>
-          <p>The author from Nebraska Public Media</p>
+          <p>The author from {CompanyName}</p>
           {editingAuthorTags ? (
             <div className="marginBottom1-5em">
               <TagAuthorEditor

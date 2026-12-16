@@ -27,6 +27,7 @@ import { getArticle, userIdToPage } from '../../lib/serverOnly.js';
 import { withTranslation } from '../../lib/translation.js';
 import { normalizeTag } from '../../lib/utils.js';
 import styles from './tagPage.module.scss';
+import { RegularSiteLink } from '../../lib/brandingInfo.js';
 
 interface TagPageProps {
   tags: string[];
@@ -174,7 +175,7 @@ export default function TagPageHandler(props: PageProps) {
         {props.prevPage !== null ? (
           <link
             rel="prev"
-            href={`https://labs.nebraskapublicmedia.org/crosswords${
+            href={`${RegularSiteLink}${
               loc == 'en' ? '' : '/' + loc
             }/tags/${urlTags}${
               props.prevPage !== 0 ? `/page/${props.prevPage}` : ''
@@ -186,7 +187,7 @@ export default function TagPageHandler(props: PageProps) {
         {props.nextPage !== null ? (
           <link
             rel="next"
-            href={`https://labs.nebraskapublicmedia.org/crosswords${
+            href={`${RegularSiteLink}${
               loc == 'en' ? '' : '/' + loc
             }/tags/${urlTags}/page/${props.nextPage}`}
           />

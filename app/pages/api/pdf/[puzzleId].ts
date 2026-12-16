@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { join } from 'node:path';
 import { getPuzzle } from '../../../lib/serverOnly.js';
-import { PDFLogo } from '../../../lib/brandingInfo.js';
+import { PDFLogo, ShortSiteLink } from '../../../lib/brandingInfo.js';
 import {
   Direction,
   PuzzleT,
@@ -213,12 +213,9 @@ function layoutPDFClues(
     doc.line(margin, pageH - margin - 4, pageW - margin, pageH - margin - 4);
     doc.setFontSize(8);
     doc.setTextColor(150);
-    doc.text(
-      'labs.nebraskapublicmedia.org/crosswords',
-      pageW / 2,
-      pageH - margin + 1,
-      { align: 'center' }
-    );
+    doc.text(`${ShortSiteLink}`, pageW / 2, pageH - margin + 1, {
+      align: 'center',
+    });
     firstPage = false;
   } while (
     acrossCursor.clueIndex < across.length ||
@@ -387,7 +384,7 @@ async function getPdf(puzzle: PuzzleT): Promise<ArrayBuffer> {
   const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
   pdf.setProperties({
     title: puzzle.title,
-    creator: 'labs.nebraskapublicmedia.org/crosswords',
+    creator: `${ShortSiteLink}`,
     author: puzzle.authorName,
   });
   const headerEnd = await layoutPDFInfo(pdf, puzzle);
