@@ -18,15 +18,20 @@ export const TitleBarLogo = '/Logo.png';
 
 //Titles and links
 
+//the name of the organization, shows up as as string in
 export const CompanyName = 'Nebraska Public Media';
 
 //used in parentWebsiteHeader, there is also an SVG defined there that controls the parent website logo
 export const ParentSiteLink = 'https://nebraskapublicmedia.org';
 
+//full link used for clicking
 export const RegularSiteLink =
   'https://labs.nebraskapublicmedia.org/crosswords';
+
+//shown on pdfs, used for typing into the browser not clicking
 export const ShortSiteLink = 'labs.nebraskapublicmedia.org/crosswords';
 
+//the games button link
 export const GamesLink =
   'https://nebraskapublicmedia.org/en/nebraska-public-media-labs/';
 
