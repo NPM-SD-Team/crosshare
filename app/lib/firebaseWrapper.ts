@@ -21,8 +21,7 @@ import { connectStorageEmulator, getStorage as gS } from 'firebase/storage';
 import * as t from 'io-ts';
 import cloneDeepWith from 'lodash/cloneDeepWith.js';
 import { firebaseConfig as firebaseEmulatorConfig } from '../firebaseConfig.emulators.js';
-import { firebaseConfig } from '../firebaseConfig.js';
-import { firebaseCrosswordsDatabase } from '../firebaseConfig.js';
+import { firebaseConfig , firebaseCrosswordsDatabase } from '../firebaseConfig.js';
 import { PathReporter } from './pathReporter.js';
 import { isTimestamp } from './timestamp.js';
 
@@ -133,3 +132,5 @@ export const signInAnonymously = async () => {
 export const setUserMap = (_map: Record<string, User>) => {
   /* noop */
 };
+
+export const getFirestoreDb = () => db;
