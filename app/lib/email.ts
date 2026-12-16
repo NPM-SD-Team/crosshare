@@ -5,6 +5,7 @@ import { UnsubscribeFlags } from './prefs.js';
 import { getSig } from './subscriptions.js';
 import nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
+import { CompanyName, RegularSiteLink } from './brandingInfo.js';
 
 export async function getAddress(userId: string): Promise<string | undefined> {
   try {
@@ -42,7 +43,7 @@ export async function getClient() {
 export const RATE_LIMIT = 13;
 
 export const emailLink = (campaign: string, linkTo: string) =>
-  `https://labs.nebraskapublicmedia.org/crosswords/${linkTo}#utm_source=crosshare&utm_medium=email&utm_campaign=${campaign}`;
+  `${RegularSiteLink}/${linkTo}#utm_source=crosshare&utm_medium=email&utm_campaign=${campaign}`;
 
 const tagsToReplace: Record<string, string> = {
   '&': '&amp;',
@@ -115,14 +116,14 @@ export async function sendEmail({
   };
 
   return client.sendMail({
-    from: 'Nebraska Public Media Labs <labs@nebraskapublicmedia.org>',
+    from: `${CompanyName} <labs@nebraskapublicmedia.org>`,
     to: toAddress,
     subject,
     // Send both formats so the message works in HTML and text-only email apps.
     text: markdown,
     html: htmlBody.Data,
     headers: {
-      'List-Unsubscribe': `<https://labs.nebraskapublicmedia.org/crosswords/api/subscription?u=${userId}&s=${sig}&f=${oneClickUnsubscribeTag}>`,
+      'List-Unsubscribe': `<${RegularSiteLink}/api/subscription?u=${userId}&s=${sig}&f=${oneClickUnsubscribeTag}>`,
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
     },
   });

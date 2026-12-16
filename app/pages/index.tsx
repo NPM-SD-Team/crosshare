@@ -32,6 +32,7 @@ import { withTranslation } from '../lib/translation.js';
 import { PAGE_SIZE } from './featured/[pageNumber].js';
 // eslint-disable-next-line css-modules/no-unused-class
 import styles from './index.module.scss';
+import { CompanyName } from '../lib/brandingInfo.js';
 
 type HomepagePuz = LinkablePuzzle & {
   constructorPage: ConstructorPageBarebones | null;
@@ -150,7 +151,7 @@ export default function HomePage({
   //just the newsest puzzle out of the newest filtered list
   // (unused while <DailyPuzzle /> shows sample data; uncomment with the old block)
 
-  const title = t`Daily Crossword Puzzles | Nebraska Public Media`;
+  const title = t`Daily Crossword Puzzles | ${CompanyName}`;
   const timestampMinus6Days = Date.now() - 7 * 24 * 60 * 60 * 1000;
   let NewestLastSixDays: HomepagePuz[] = [];
   let OlderLastSixDays: HomepagePuz[] = [];
@@ -368,7 +369,7 @@ export default function HomePage({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Create an account or login to see more
+                  <Trans>Create an account or login to see more</Trans>
                 </a>
               </h2>
               <div className="np_panel">

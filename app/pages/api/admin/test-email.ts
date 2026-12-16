@@ -2,6 +2,7 @@ import { type DecodedIdToken, getAuth } from 'firebase-admin/auth';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getClient } from '../../../lib/email.js';
 import { getAdminApp } from '../../../lib/firebaseAdminWrapper.js';
+import { CompanyName } from '../../../lib/brandingInfo.js';
 
 export default async function handler(
   req: NextApiRequest,
@@ -45,7 +46,7 @@ export default async function handler(
       // SMTP credentials and connections stay on the server
 
       await client.sendMail({
-        from: 'Nebraska Public Media Labs <labs@nebraskapublicmedia.org>',
+        from: `${CompanyName} <labs@nebraskapublicmedia.org>`,
         to: claims.email,
         subject: 'NPM SMTP test',
         text: 'This is a test email from the NPM Games admin page.',

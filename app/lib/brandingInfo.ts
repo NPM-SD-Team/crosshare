@@ -25,6 +25,7 @@ export const ParentSiteLink = 'https://nebraskapublicmedia.org';
 
 export const RegularSiteLink =
   'https://labs.nebraskapublicmedia.org/crosswords';
+export const ShortSiteLink = 'labs.nebraskapublicmedia.org/crosswords';
 
 export const GamesLink =
   'https://nebraskapublicmedia.org/en/nebraska-public-media-labs/';

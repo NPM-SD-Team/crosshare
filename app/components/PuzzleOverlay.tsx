@@ -29,7 +29,7 @@ import { ReactionButton } from './ReactionButton.js';
 import { SharingButtons } from './SharingButtons.js';
 import { PastDistanceToNow } from './TimeDisplay.js';
 import DefaultNavigation from './Puzzle.js';
-import { CompanyName } from '../lib/brandingInfo.js';
+import { CompanyName, RegularSiteLink } from '../lib/brandingInfo.js';
 const PrevDailyMiniLink = ({ nextPuzzle }: { nextPuzzle?: NextPuzzleLink }) => {
   if (!nextPuzzle) {
     return <></>;
@@ -459,7 +459,7 @@ export const PuzzleOverlay = (props: SuccessOverlayProps | BeginPauseProps) => {
                 props.puzzle.title
               )}`}
             >
-              <Trans>Open on labs.nebraskapublicmedia.org/crosswords</Trans>
+              <Trans>Open on {RegularSiteLink}</Trans>
             </Link>
           </div>
         </>
