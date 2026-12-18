@@ -82,6 +82,7 @@ const SolvedBadge = () => {
   );
 };
 
+//the arrow that goes left or right
 const Chevron = ({ dir }: { dir: 'left' | 'right' }) => (
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
     <path
@@ -101,9 +102,12 @@ export const PuzzleCalendar = (props: { days?: PuzzleCalendarDay[] }) => {
   // "Today" depends on the viewer's clock/timezone, so it's only known after
   // mounting in the browser (avoids a server/client mismatch).
   const [today, setToday] = useState<Date | null>(null);
+  //what month and year you are currently looking at
   const [view, setView] = useState<{ year: number; month: number } | null>(
     null
   );
+
+  //runs after first vdom is made
   useEffect(() => {
     const now = new Date();
     setToday(now);
@@ -128,14 +132,15 @@ export const PuzzleCalendar = (props: { days?: PuzzleCalendarDay[] }) => {
   const weekdayFormat = new Intl.DateTimeFormat(locale ?? 'en', {
     weekday: 'narrow',
   });
+
   // Jan 4 2026 was a Sunday
   const weekdays = [...Array(7).keys()].map((i) =>
     weekdayFormat.format(new Date(2026, 0, 4 + i))
   );
 
   const shiftMonth = (delta: number) => {
-    const d = new Date(view.year, view.month + delta, 1);
-    setView({ year: d.getFullYear(), month: d.getMonth() });
+    const day = new Date(view.year, view.month + delta, 1);
+    setView({ year: day.getFullYear(), month: day.getMonth() });
   };
 
   const cells: ReactNode[] = [];

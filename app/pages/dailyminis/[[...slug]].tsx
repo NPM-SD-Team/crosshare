@@ -181,7 +181,7 @@ export default function DailyMiniPage(props: PageProps) {
         {props.newerLink ? (
           <link
             rel="next"
-            href={`https://crosshare.org${
+            href={`${RegularSiteLink}${
               loc == 'en' ? '' : '/' + loc
             }/dailyminis/${props.newerLink}`}
           />
@@ -193,7 +193,7 @@ export default function DailyMiniPage(props: PageProps) {
       <div className="margin1em">
         <h2>
           <Trans comment="the variable is a month and year like 'noviembre de 2021'">
-            Crosshare Daily Mini Puzzles for {date}
+            {CompanyName} Daily Mini Puzzles for {date}
           </Trans>
         </h2>
         <div className="marginBottom2em">{description}</div>

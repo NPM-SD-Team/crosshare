@@ -33,6 +33,7 @@ import { PAGE_SIZE } from './featured/[pageNumber].js';
 // eslint-disable-next-line css-modules/no-unused-class
 import styles from './index.module.scss';
 import { CompanyName } from '../lib/brandingInfo.js';
+import { PuzzleCalendar } from '../components/PuzzleCalendar.js';
 
 type HomepagePuz = LinkablePuzzle & {
   constructorPage: ConstructorPageBarebones | null;
