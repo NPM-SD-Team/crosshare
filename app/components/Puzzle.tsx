@@ -1487,194 +1487,196 @@ export const Puzzle = ({
               ) : (
                 ''
               )}
-              <TitleBar
-                title={puzzle.title}
-                publishedAt={
-                  new Date(puzzle.isPrivateUntil ?? puzzle.publishTime)
-                }
-                author={
-                  puzzle.guestConstructor
-                    ? puzzle.guestConstructor
-                    : puzzle.authorName
-                }
-              ></TitleBar>
-              <TopBar title={puzzle.title}>
-                {!loadingPlayState ? (
-                  !state.success ? (
-                    <>
-                      {isSlate ? (
-                        <span className="colorText verticalAlignMiddle">
-                          <Timer className={styles.slateTimeIcon} />
-                          <strong className={styles.slateTime}>
-                            {timeString(state.displaySeconds, true)}
-                          </strong>
-                        </span>
-                      ) : (
-                        ''
-                      )}
-                      <div className={styles.topBarLeft}>
-                        {moreMenu}
-                        <div className={styles.topBarLeftControls}>
-                          {/*printing button, printer */}
-                          <TopBarLinkA
-                            href={`/api/pdf/${puzzle.id}${isSlate ? '?slate=1' : ''}`}
-                            icon={<FaPrint />}
-                          />
+              <div className="FullPuzzleContainer">
+                <TitleBar
+                  title={puzzle.title}
+                  publishedAt={
+                    new Date(puzzle.isPrivateUntil ?? puzzle.publishTime)
+                  }
+                  author={
+                    puzzle.guestConstructor
+                      ? puzzle.guestConstructor
+                      : puzzle.authorName
+                  }
+                ></TitleBar>
+                <TopBar title={puzzle.title}>
+                  {!loadingPlayState ? (
+                    !state.success ? (
+                      <>
+                        {isSlate ? (
+                          <span className="colorText verticalAlignMiddle">
+                            <Timer className={styles.slateTimeIcon} />
+                            <strong className={styles.slateTime}>
+                              {timeString(state.displaySeconds, true)}
+                            </strong>
+                          </span>
+                        ) : (
+                          ''
+                        )}
+                        <div className={styles.topBarLeft}>
+                          {moreMenu}
+                          <div className={styles.topBarLeftControls}>
+                            {/*printing button, printer */}
+                            <TopBarLinkA
+                              href={`/api/pdf/${puzzle.id}${isSlate ? '?slate=1' : ''}`}
+                              icon={<FaPrint />}
+                            />
 
-                          <TopBarLinkA href="/account" icon={<FaUser />} />
+                            <TopBarLinkA href="/account" icon={<FaUser />} />
+                            <TopBarLink
+                              icon={isSlate ? <Pause /> : <FaPause />}
+                              hoverText={t`Pause Game`}
+                              text={
+                                isSlate
+                                  ? 'Pause'
+                                  : timeString(state.displaySeconds, true)
+                              }
+                              onClick={() => {
+                                //pause
+                                pause();
+                              }}
+                              keepText={!isSlate}
+                            />
+
+                            {isSlate ? (
+                              <>
+                                <div className="flexGrow1" />
+                                <SlateButtonMargin />
+                              </>
+                            ) : (
+                              ''
+                            )}
+                          </div>
+                        </div>
+                        <div className={styles.topBarRight}>
                           <TopBarLink
-                            icon={isSlate ? <Pause /> : <FaPause />}
-                            hoverText={t`Pause Game`}
-                            text={
-                              isSlate
-                                ? 'Pause'
-                                : timeString(state.displaySeconds, true)
+                            icon={
+                              state.clueView ? (
+                                isSlate ? (
+                                  <Grid />
+                                ) : (
+                                  <SpinnerFinished />
+                                )
+                              ) : isSlate ? (
+                                <Clues />
+                              ) : (
+                                <FaListOl />
+                              )
                             }
+                            text={state.clueView ? t`Grid` : t`Clues`}
                             onClick={() => {
-                              //pause
-                              pause();
+                              const a: ToggleClueViewAction = {
+                                type: 'TOGGLECLUEVIEW',
+                              };
+                              dispatch(a);
                             }}
-                            keepText={!isSlate}
                           />
 
-                          {isSlate ? (
-                            <>
-                              <div className="flexGrow1" />
-                              <SlateButtonMargin />
-                            </>
+                          {isSlate ? <SlateButtonMargin /> : ''}
+                          {state.draftMode && !isSlate ? (
+                            <TopBarLink
+                              icon={<FaPencilAlt />}
+                              text={t`Drafting`}
+                              onClick={() => {
+                                const kpa: KeypressAction = {
+                                  type: 'KEYPRESS',
+                                  key: { k: KeyK.Draft },
+                                };
+                                dispatch(kpa);
+                              }}
+                            />
                           ) : (
                             ''
                           )}
-                        </div>
-                      </div>
-                      <div className={styles.topBarRight}>
-                        <TopBarLink
-                          icon={
-                            state.clueView ? (
-                              isSlate ? (
-                                <Grid />
-                              ) : (
-                                <SpinnerFinished />
-                              )
-                            ) : isSlate ? (
-                              <Clues />
-                            ) : (
-                              <FaListOl />
-                            )
-                          }
-                          text={state.clueView ? t`Grid` : t`Clues`}
-                          onClick={() => {
-                            const a: ToggleClueViewAction = {
-                              type: 'TOGGLECLUEVIEW',
-                            };
-                            dispatch(a);
-                          }}
-                        />
-
-                        {isSlate ? <SlateButtonMargin /> : ''}
-                        {state.draftMode && !isSlate ? (
+                          {checkRevealMenus}
                           <TopBarLink
-                            icon={<FaPencilAlt />}
-                            text={t`Drafting`}
+                            icon={<Rebus />}
                             onClick={() => {
                               const kpa: KeypressAction = {
                                 type: 'KEYPRESS',
-                                key: { k: KeyK.Draft },
+                                key: { k: KeyK.Escape },
                               };
                               dispatch(kpa);
                             }}
                           />
-                        ) : (
-                          ''
-                        )}
-                        {checkRevealMenus}
-                        <TopBarLink
-                          icon={<Rebus />}
-                          onClick={() => {
-                            const kpa: KeypressAction = {
-                              type: 'KEYPRESS',
-                              key: { k: KeyK.Escape },
-                            };
-                            dispatch(kpa);
-                          }}
-                        />
-                        {isSlate ? <SlateButtonMargin /> : ''}
-                      </div>
-                    </>
+                          {isSlate ? <SlateButtonMargin /> : ''}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {isSlate ? <div className="flexGrow1" /> : ''}
+                        <div className={styles.topBarLeft}>
+                          {moreMenu}
+                          <div className={styles.topBarLeftControls}>
+                            {/*printing button, printer */}
+                            <TopBarLinkA
+                              href={`/api/pdf/${puzzle.id}${isSlate ? '?slate=1' : ''}`}
+                              icon={<FaPrint />}
+                            />
+                          </div>
+                        </div>
+                        <div className={styles.topBarRight}>
+                          <TopBarLink
+                            icon={
+                              state.clueView ? (
+                                isSlate ? (
+                                  <Grid />
+                                ) : (
+                                  <SpinnerFinished />
+                                )
+                              ) : isSlate ? (
+                                <Clues />
+                              ) : (
+                                <FaListOl />
+                              )
+                            }
+                            text={state.clueView ? t`Grid` : t`Clues`}
+                            onClick={() => {
+                              const a: ToggleClueViewAction = {
+                                type: 'TOGGLECLUEVIEW',
+                              };
+                              dispatch(a);
+                            }}
+                          />
+                          <TopBarLink
+                            icon={isSlate ? <Stats /> : <FaComment />}
+                            text={
+                              isSlate
+                                ? 'Show Stats'
+                                : puzzle.isContest
+                                  ? !isMetaSolution(
+                                      state.contestSubmission,
+                                      puzzle.contestAnswers,
+                                      puzzle.contestAnswerDigests,
+                                      puzzle.id
+                                    ) && !state.contestRevealed
+                                    ? t`Contest Prompt / Submission`
+                                    : t`Comments / Leaderboard`
+                                  : t`Show Comments`
+                            }
+                            onClick={() => {
+                              window.parent.postMessage(
+                                {
+                                  type: 'show-completion-modal',
+                                },
+                                '*'
+                              );
+
+                              dispatch({ type: 'UNDISMISSSUCCESS' });
+                            }}
+                          />
+                          {isSlate ? <SlateButtonMargin /> : ''}
+                        </div>
+                      </>
+                    )
                   ) : (
                     <>
                       {isSlate ? <div className="flexGrow1" /> : ''}
-                      <div className={styles.topBarLeft}>
-                        {moreMenu}
-                        <div className={styles.topBarLeftControls}>
-                          {/*printing button, printer */}
-                          <TopBarLinkA
-                            href={`/api/pdf/${puzzle.id}${isSlate ? '?slate=1' : ''}`}
-                            icon={<FaPrint />}
-                          />
-                        </div>
-                      </div>
-                      <div className={styles.topBarRight}>
-                        <TopBarLink
-                          icon={
-                            state.clueView ? (
-                              isSlate ? (
-                                <Grid />
-                              ) : (
-                                <SpinnerFinished />
-                              )
-                            ) : isSlate ? (
-                              <Clues />
-                            ) : (
-                              <FaListOl />
-                            )
-                          }
-                          text={state.clueView ? t`Grid` : t`Clues`}
-                          onClick={() => {
-                            const a: ToggleClueViewAction = {
-                              type: 'TOGGLECLUEVIEW',
-                            };
-                            dispatch(a);
-                          }}
-                        />
-                        <TopBarLink
-                          icon={isSlate ? <Stats /> : <FaComment />}
-                          text={
-                            isSlate
-                              ? 'Show Stats'
-                              : puzzle.isContest
-                                ? !isMetaSolution(
-                                    state.contestSubmission,
-                                    puzzle.contestAnswers,
-                                    puzzle.contestAnswerDigests,
-                                    puzzle.id
-                                  ) && !state.contestRevealed
-                                  ? t`Contest Prompt / Submission`
-                                  : t`Comments / Leaderboard`
-                                : t`Show Comments`
-                          }
-                          onClick={() => {
-                            window.parent.postMessage(
-                              {
-                                type: 'show-completion-modal',
-                              },
-                              '*'
-                            );
-
-                            dispatch({ type: 'UNDISMISSSUCCESS' });
-                          }}
-                        />
-                        {isSlate ? <SlateButtonMargin /> : ''}
-                      </div>
+                      <div className={styles.topBarLeft}>{moreMenu}</div>
                     </>
-                  )
-                ) : (
-                  <>
-                    {isSlate ? <div className="flexGrow1" /> : ''}
-                    <div className={styles.topBarLeft}>{moreMenu}</div>
-                  </>
-                )}
-              </TopBar>
+                  )}
+                </TopBar>
+              </div>
             </div>
             {state.filled &&
             !state.success &&
