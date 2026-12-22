@@ -1478,7 +1478,7 @@ export const Puzzle = ({
           </Head>
           <SlateColorTheme />
           <div data-slate={isSlate} className={styles.wrapper}>
-            <div className={styles.headerWrap}>
+            <div className="headerWrap">
               {isSlate && !('removeHeader' in router.query) ? (
                 <SlateHeader
                   title={puzzle.title}

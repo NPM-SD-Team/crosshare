@@ -598,6 +598,20 @@
   }
 }
 
+//puzzle page
+
 .FullPuzzleContainer {
-  width: 100%;
+  width: 80%;
+}
+
+.headerWrap {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+}
+
+.wrapper[data-slate='true'] .headerWrap {
+  /* stylelint-disable-next-line declaration-property-value-no-unknown */
+  padding: $slate-padding-small $slate-padding-small 0;
 }
