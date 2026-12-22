@@ -1,7 +1,7 @@
 //Logos and images
 
 //The logo when you post a link on social media inside of the crosswords grid used in [puzzleId].ts
-export const EmbedLogo = './public/logo.svg';
+export const EmbedLogo = './public/NPM_Logo.png';
 
 //the color behind the logo on the embed image
 export const LogoBackground = '#ffffff';
